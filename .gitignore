@@ -1,0 +1,6 @@
+.godot/
+*.import
+blender_src/
+.env
+*.exe
+*.pck
