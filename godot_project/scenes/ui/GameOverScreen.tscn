@@ -1,0 +1,79 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/GameOverController.gd" id="1_gameoverctrl"]
+
+[node name="GameOverScreen" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_gameoverctrl")
+visible = false
+
+[node name="Background" type="ColorRect" parent="."]
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0, 0.0, 0.0, 0.75)
+mouse_filter = 2
+
+[node name="CenterContainer" type="CenterContainer" parent="Background"]
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxGameOver" type="VBoxContainer" parent="Background/CenterContainer"]
+custom_minimum_size = Vector2(320, 0)
+alignment = 1
+theme_override_constants/separation = 16
+
+[node name="LabelTitle" type="Label" parent="Background/CenterContainer/VBoxGameOver"]
+text = "NÉMESIS TE HA ELIMINADO"
+modulate = Color(1.0, 0.1, 0.05, 1.0)
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+
+[node name="LabelKills" type="Label" parent="Background/CenterContainer/VBoxGameOver"]
+text = "BAJAS: 0"
+modulate = Color(0.9, 0.9, 0.9, 1.0)
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+
+[node name="LabelWave" type="Label" parent="Background/CenterContainer/VBoxGameOver"]
+text = "OLEADA ALCANZADA: 1"
+modulate = Color(0.9, 0.9, 0.9, 1.0)
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+
+[node name="LabelAccuracy" type="Label" parent="Background/CenterContainer/VBoxGameOver"]
+text = "PRECISIÓN: 0%"
+modulate = Color(0.9, 0.9, 0.9, 1.0)
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+
+[node name="LabelTime" type="Label" parent="Background/CenterContainer/VBoxGameOver"]
+text = "TIEMPO: 0.0s"
+modulate = Color(0.9, 0.9, 0.9, 1.0)
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+
+[node name="BtnRetry" type="Button" parent="Background/CenterContainer/VBoxGameOver"]
+custom_minimum_size = Vector2(200, 44)
+text = "REINTENTAR"
+theme_override_font_sizes/font_size = 16
+
+[node name="BtnMenu" type="Button" parent="Background/CenterContainer/VBoxGameOver"]
+custom_minimum_size = Vector2(200, 44)
+text = "MENÚ PRINCIPAL"
+theme_override_font_sizes/font_size = 16

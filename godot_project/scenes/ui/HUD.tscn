@@ -1,0 +1,181 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/HUDController.gd" id="1_hudctrl"]
+[ext_resource type="Script" path="res://scripts/ui/AudioManager.gd" id="2_audiomgr"]
+[ext_resource type="Script" path="res://scripts/ui/CameraShake.gd" id="3_camshake"]
+
+[node name="HUD" type="CanvasLayer"]
+layer = 1
+script = ExtResource("1_hudctrl")
+
+; ── TOP-LEFT: vida, oleada, bajas, precisión, dash ──────────────────────────
+[node name="VBoxTopLeft" type="VBoxContainer" parent="."]
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 252.0
+offset_bottom = 210.0
+grow_horizontal = 1
+grow_vertical = 1
+
+[node name="LabelOleada" type="Label" parent="VBoxTopLeft"]
+text = "OLEADA: 1"
+modulate = Color(0.9, 0.9, 0.9, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="LabelBajas" type="Label" parent="VBoxTopLeft"]
+text = "BAJAS: 0"
+modulate = Color(0.9, 0.9, 0.9, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="LifeBar" type="HBoxContainer" parent="VBoxTopLeft"]
+custom_minimum_size = Vector2(220, 24)
+
+[node name="HPBar" type="ProgressBar" parent="VBoxTopLeft/LifeBar"]
+custom_minimum_size = Vector2(170, 20)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.0
+max_value = 100.0
+value = 100.0
+show_percentage = false
+modulate = Color(0.2, 0.9, 0.3, 1)
+
+[node name="LabelHP" type="Label" parent="VBoxTopLeft/LifeBar"]
+text = "100 / 100"
+modulate = Color(0.9, 0.9, 0.9, 1)
+theme_override_font_sizes/font_size = 14
+
+[node name="LabelAccuracy" type="Label" parent="VBoxTopLeft"]
+text = "PRECISIÓN: 0%"
+modulate = Color(0.9, 0.9, 0.9, 1)
+theme_override_font_sizes/font_size = 14
+
+[node name="DashIndicator" type="HBoxContainer" parent="VBoxTopLeft"]
+custom_minimum_size = Vector2(220, 20)
+
+[node name="LabelDashStatus" type="Label" parent="VBoxTopLeft/DashIndicator"]
+text = "DASH: LISTO"
+modulate = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 14
+
+[node name="DashBar" type="ProgressBar" parent="VBoxTopLeft/DashIndicator"]
+custom_minimum_size = Vector2(80, 16)
+layout_mode = 2
+min_value = 0.0
+max_value = 1.0
+value = 1.0
+show_percentage = false
+
+; ── MIRA CENTRAL ────────────────────────────────────────────────────────────
+; Control vacío centrado en pantalla que contiene mira e hitmarker.
+; Usamos anchor 0.5/0.5 para centrarlo independientemente de la resolución.
+[node name="Crosshair" type="Control" parent="."]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CrossH" type="ColorRect" parent="Crosshair"]
+offset_left = -12.0
+offset_top = -1.5
+offset_right = 12.0
+offset_bottom = 1.5
+color = Color(1, 1, 1, 0.85)
+
+[node name="CrossV" type="ColorRect" parent="Crosshair"]
+offset_left = -1.5
+offset_top = -12.0
+offset_right = 1.5
+offset_bottom = 12.0
+color = Color(1, 1, 1, 0.85)
+
+; Hitmarker: X naranja, oculta por defecto (modulate.a = 0)
+[node name="Hitmarker" type="Control" parent="Crosshair"]
+offset_left = -14.0
+offset_top = -14.0
+offset_right = 14.0
+offset_bottom = 14.0
+modulate = Color(1, 0.3, 0.1, 0)
+
+[node name="HitLine1" type="ColorRect" parent="Crosshair/Hitmarker"]
+offset_left = -1.5
+offset_top = -12.0
+offset_right = 1.5
+offset_bottom = 12.0
+rotation = 0.785398
+color = Color(1, 0.3, 0.1, 1)
+
+[node name="HitLine2" type="ColorRect" parent="Crosshair/Hitmarker"]
+offset_left = -1.5
+offset_top = -12.0
+offset_right = 1.5
+offset_bottom = 12.0
+rotation = -0.785398
+color = Color(1, 0.3, 0.1, 1)
+
+; ── VIÑETA DE DAÑO ──────────────────────────────────────────────────────────
+[node name="DamageVignette" type="ColorRect" parent="."]
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.85, 0, 0, 0)
+mouse_filter = 2
+z_index = 10
+
+; ── PANEL NÉMESIS (esquina superior derecha) ─────────────────────────────────
+[node name="NemesisPanel" type="PanelContainer" parent="."]
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = -292.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = 130.0
+grow_horizontal = 0
+grow_vertical = 1
+
+[node name="VBoxNemesis" type="VBoxContainer" parent="NemesisPanel"]
+layout_mode = 2
+
+[node name="LabelNemesisTitle" type="Label" parent="NemesisPanel/VBoxNemesis"]
+text = "NÉMESIS // DIRECTOR TÁCTICO"
+modulate = Color(1, 0.15, 0.05, 1)
+theme_override_font_sizes/font_size = 11
+
+[node name="LabelDirectorStatus" type="Label" parent="NemesisPanel/VBoxNemesis"]
+text = "[MODO OFFLINE]"
+modulate = Color(1, 0.65, 0, 1)
+theme_override_font_sizes/font_size = 12
+
+[node name="LabelTaunt" type="Label" parent="NemesisPanel/VBoxNemesis"]
+text = ""
+modulate = Color(0.9, 0.9, 0.9, 1)
+theme_override_font_sizes/font_size = 11
+autowrap_mode = 3
+visible_characters = 0
+custom_minimum_size = Vector2(260, 0)
+
+; ── SUBSISTEMAS (hijos del CanvasLayer) ─────────────────────────────────────
+[node name="AudioManager" type="Node" parent="."]
+script = ExtResource("2_audiomgr")
+
+[node name="CameraShake" type="Node" parent="."]
+script = ExtResource("3_camshake")

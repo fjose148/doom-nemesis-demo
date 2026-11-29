@@ -1,0 +1,60 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/MainMenuController.gd" id="1_mainmenuctrl"]
+
+[node name="MainMenu" type="CanvasLayer"]
+layer = 0
+script = ExtResource("1_mainmenuctrl")
+
+[node name="Background" type="ColorRect" parent="."]
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.04, 0.0, 0.0, 1.0)
+mouse_filter = 2
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxMenu" type="VBoxContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(300, 0)
+alignment = 1
+theme_override_constants/separation = 24
+
+[node name="LabelTitle" type="Label" parent="CenterContainer/VBoxMenu"]
+text = "DOOM: PROTOCOLO NÉMESIS"
+modulate = Color(1.0, 0.15, 0.05, 1.0)
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+
+[node name="LabelAIStatus" type="Label" parent="CenterContainer/VBoxMenu"]
+text = "IA: OFFLINE (modo local)"
+modulate = Color(1.0, 0.65, 0.0, 1.0)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+
+[node name="BtnPlay" type="Button" parent="CenterContainer/VBoxMenu"]
+custom_minimum_size = Vector2(200, 48)
+text = "JUGAR"
+theme_override_font_sizes/font_size = 18
+
+[node name="BtnQuit" type="Button" parent="CenterContainer/VBoxMenu"]
+custom_minimum_size = Vector2(200, 48)
+text = "SALIR"
+theme_override_font_sizes/font_size = 18
