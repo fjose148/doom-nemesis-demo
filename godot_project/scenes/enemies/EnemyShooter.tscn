@@ -1,0 +1,119 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/EnemyAI.gd" id="1_enemy_ai"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/EnemyProjectile.tscn" id="2_projectile"]
+
+[sub_resource type="CapsuleShape3D" id="Shape_body"]
+radius = 0.45
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_shell"]
+albedo_color = Color(0.42, 0.12, 0.62, 1)
+metallic = 0.5
+roughness = 0.4
+
+[sub_resource type="CapsuleMesh" id="Mesh_body"]
+material = SubResource("Mat_shell")
+radius = 0.4
+height = 1.4
+radial_segments = 12
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="Mat_core"]
+shading_mode = 0
+albedo_color = Color(0.2, 0.95, 1, 1)
+
+[sub_resource type="SphereMesh" id="Mesh_core"]
+material = SubResource("Mat_core")
+radius = 0.18
+height = 0.36
+radial_segments = 10
+rings = 5
+
+[sub_resource type="SphereMesh" id="Mesh_head"]
+material = SubResource("Mat_shell")
+radius = 0.24
+height = 0.48
+radial_segments = 12
+rings = 6
+
+[sub_resource type="BoxMesh" id="Mesh_eye"]
+material = SubResource("Mat_core")
+size = Vector3(0.3, 0.05, 0.02)
+
+[sub_resource type="StandardMaterial3D" id="Mat_metal"]
+albedo_color = Color(0.15, 0.15, 0.2, 1)
+metallic = 0.8
+roughness = 0.35
+
+[sub_resource type="CylinderMesh" id="Mesh_cannon"]
+material = SubResource("Mat_metal")
+top_radius = 0.09
+bottom_radius = 0.12
+height = 0.7
+radial_segments = 10
+rings = 1
+
+[sub_resource type="SphereMesh" id="Mesh_tip"]
+material = SubResource("Mat_core")
+radius = 0.08
+height = 0.16
+radial_segments = 8
+rings = 4
+
+[node name="EnemyShooter" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1_enemy_ai")
+enemy_type = "shooter"
+max_hp = 80
+base_speed = 5.2
+attack_damage = 8
+attack_range = 18.0
+attack_cooldown = 1.6
+is_ranged = true
+projectile_scene = ExtResource("2_projectile")
+projectile_speed = 20.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("Shape_body")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.85, 0)
+mesh = SubResource("Mesh_body")
+
+[node name="Core" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 1, -0.32)
+cast_shadow = 0
+mesh = SubResource("Mesh_core")
+
+[node name="Head" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 1.6, 0)
+mesh = SubResource("Mesh_head")
+
+[node name="Eye" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 1.63, -0.23)
+cast_shadow = 0
+mesh = SubResource("Mesh_eye")
+
+[node name="Cannon" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0.48, 1.2, -0.25)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("Mesh_cannon")
+
+[node name="CannonTip" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0.48, 1.2, -0.6)
+cast_shadow = 0
+mesh = SubResource("Mesh_tip")
+
+[node name="Muzzle" type="Marker3D" parent="."]
+position = Vector3(0.48, 1.2, -0.75)
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.8
+target_desired_distance = 1.0
+radius = 0.45
+height = 1.8

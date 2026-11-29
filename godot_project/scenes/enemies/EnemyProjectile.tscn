@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/EnemyProjectile.gd" id="1_projectile"]
+
+[sub_resource type="SphereShape3D" id="Shape_projectile"]
+radius = 0.2
+
+[sub_resource type="StandardMaterial3D" id="Mat_plasma"]
+shading_mode = 0
+albedo_color = Color(0.75, 0.2, 1, 1)
+
+[sub_resource type="SphereMesh" id="Mesh_plasma"]
+material = SubResource("Mat_plasma")
+radius = 0.16
+height = 0.32
+radial_segments = 8
+rings = 4
+
+[node name="EnemyProjectile" type="Area3D"]
+collision_layer = 8
+collision_mask = 3
+monitorable = false
+script = ExtResource("1_projectile")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape_projectile")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("Mesh_plasma")

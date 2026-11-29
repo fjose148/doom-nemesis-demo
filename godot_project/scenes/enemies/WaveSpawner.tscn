@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/WaveSpawner.gd" id="1_spawner"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/EnemyRusher.tscn" id="2_rusher"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/EnemyTank.tscn" id="3_tank"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/EnemyShooter.tscn" id="4_shooter"]
+
+[node name="WaveSpawner" type="Node"]
+script = ExtResource("1_spawner")
+rusher_scene = ExtResource("2_rusher")
+tank_scene = ExtResource("3_tank")
+shooter_scene = ExtResource("4_shooter")
