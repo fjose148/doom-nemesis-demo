@@ -17,9 +17,14 @@ func _ready() -> void:
 
 
 func _update_ai_status() -> void:
+	var provider: String = ""
+	var director: Node = get_node_or_null("/root/AIDirector")
+	if director != null and director.has_method("get_provider"):
+		provider = str(director.call("get_provider"))
+
 	var api_key: String = OS.get_environment("NEMESIS_API_KEY")
-	if api_key != "":
-		_label_ai_status.text = "IA: ONLINE"
+	if api_key != "" or (provider != "" and provider != "OFFLINE"):
+		_label_ai_status.text = "IA: ONLINE (%s)" % provider if provider != "" and provider != "OFFLINE" else "IA: ONLINE"
 		_label_ai_status.modulate = Color(0.0, 1.0, 0.4, 1.0)
 	else:
 		_label_ai_status.text = "IA: OFFLINE (modo local)"

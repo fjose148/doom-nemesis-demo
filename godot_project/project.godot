@@ -11,12 +11,13 @@ config_version=5
 [application]
 
 config/name="DOOM: Protocolo Nemesis"
-run/main_scene="res://scenes/main/Main.tscn"
+run/main_scene="res://scenes/ui/MainMenu.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 
 [autoload]
 
 GameManager="*res://scripts/autoload/GameManager.gd"
+AIDirector="*res://scripts/autoload/AIDirector.gd"
 
 [input]
 

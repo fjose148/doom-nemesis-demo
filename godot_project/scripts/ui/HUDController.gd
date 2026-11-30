@@ -74,6 +74,8 @@ func _ready() -> void:
 	_label_oleada.text = "OLEADA: %d" % GameManager.current_wave
 	_label_bajas.text = "BAJAS: 0"
 	_label_accuracy.text = "PRECISIÓN: 0%"
+	if GameManager.get("is_director_online") == true:
+		_on_director_status(true, str(GameManager.get("director_provider")))
 
 
 func _process(delta: float) -> void:

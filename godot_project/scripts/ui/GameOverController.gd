@@ -44,4 +44,6 @@ func _on_retry() -> void:
 
 
 func _on_menu() -> void:
+	if "current_state" in GameManager:
+		GameManager.current_state = GameManager.GameState.MENU
 	get_tree().change_scene_to_file("res://scenes/ui/MainMenu.tscn")

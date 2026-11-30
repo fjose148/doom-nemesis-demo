@@ -4,7 +4,7 @@ extends Node
 ## No toca Player.tscn ni ninguna escena fuera de ui/.
 ## Si get_camera_3d() retorna null (prueba aislada 2D), retorna silenciosamente.
 
-const MAX_SHAKE_OFFSET: float = 8.0
+const MAX_SHAKE_OFFSET: float = 0.18
 const DECAY_RATE: float = 1.5
 
 var _trauma: float = 0.0

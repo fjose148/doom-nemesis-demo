@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=29 format=3]
 
 [ext_resource type="Script" path="res://scenes/main/Main.gd" id="1_main_script"]
 [ext_resource type="PackedScene" path="res://scenes/player/Player.tscn" id="2_player_scene"]
@@ -6,6 +6,9 @@
 [ext_resource type="Texture2D" path="res://assets/textures/arena_wall.png" id="4_tex_wall"]
 [ext_resource type="Texture2D" path="res://assets/textures/arena_platform.png" id="5_tex_platform"]
 [ext_resource type="NavigationMesh" path="res://scenes/main/arena_navmesh.tres" id="6_navmesh"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/WaveSpawner.tscn" id="7_wave_spawner"]
+[ext_resource type="PackedScene" path="res://scenes/ui/HUD.tscn" id="8_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/GameOverScreen.tscn" id="9_game_over"]
 
 [sub_resource type="Environment" id="Environment_arena"]
 background_mode = 1
@@ -370,3 +373,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0.2, 21)
 
 [node name="Player" parent="." instance=ExtResource("2_player_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+
+[node name="WaveSpawner" parent="." instance=ExtResource("7_wave_spawner")]
+
+[node name="HUD" parent="." instance=ExtResource("8_hud")]
+
+[node name="GameOverScreen" parent="." instance=ExtResource("9_game_over")]
