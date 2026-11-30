@@ -1,16 +1,21 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/player/ShotgunController.gd" id="1_shotgun_script"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gunmetal"]
 albedo_color = Color(0.16, 0.17, 0.19, 1)
-metallic = 0.82
-roughness = 0.34
+metallic = 0.85
+roughness = 0.32
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dark_metal"]
+albedo_color = Color(0.07, 0.075, 0.085, 1)
+metallic = 0.9
+roughness = 0.45
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_barrel"]
 albedo_color = Color(0.24, 0.25, 0.28, 1)
-metallic = 0.9
-roughness = 0.25
+metallic = 0.92
+roughness = 0.22
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_grip"]
 albedo_color = Color(0.12, 0.08, 0.07, 1)
@@ -21,7 +26,20 @@ roughness = 0.72
 albedo_color = Color(0.85, 0.2, 0.08, 1)
 emission_enabled = true
 emission = Color(0.95, 0.28, 0.05, 1)
-emission_energy_multiplier = 1.6
+emission_energy_multiplier = 2.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_holo_glass"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.35, 1, 0.85, 0.16)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_reticle"]
+shading_mode = 0
+albedo_color = Color(1, 0.12, 0.08, 1)
+emission_enabled = true
+emission = Color(1, 0.1, 0.05, 1)
+emission_energy_multiplier = 6.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_flash"]
 transparency = 1
@@ -30,15 +48,45 @@ albedo_color = Color(1, 0.72, 0.25, 0.9)
 
 [sub_resource type="BoxMesh" id="BoxMesh_receiver"]
 material = SubResource("StandardMaterial3D_gunmetal")
-size = Vector3(0.085, 0.09, 0.24)
+size = Vector3(0.085, 0.09, 0.26)
+
+[sub_resource type="PrismMesh" id="PrismMesh_receiver_top"]
+material = SubResource("StandardMaterial3D_gunmetal")
+size = Vector3(0.085, 0.03, 0.26)
+
+[sub_resource type="BoxMesh" id="BoxMesh_chamfer"]
+material = SubResource("StandardMaterial3D_dark_metal")
+size = Vector3(0.012, 0.05, 0.24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_grip"]
+material = SubResource("StandardMaterial3D_grip")
+size = Vector3(0.05, 0.12, 0.06)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_barrel"]
 material = SubResource("StandardMaterial3D_barrel")
 top_radius = 0.019
 bottom_radius = 0.019
 height = 0.44
-radial_segments = 10
+radial_segments = 12
 rings = 1
+
+[sub_resource type="BoxMesh" id="BoxMesh_shroud_top"]
+material = SubResource("StandardMaterial3D_dark_metal")
+size = Vector3(0.098, 0.014, 0.27)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fin"]
+material = SubResource("StandardMaterial3D_gunmetal")
+size = Vector3(0.11, 0.072, 0.007)
+
+[sub_resource type="MultiMesh" id="MultiMesh_fins"]
+transform_format = 1
+instance_count = 9
+mesh = SubResource("BoxMesh_fin")
+buffer = PackedFloat32Array(1, 0, 0, 0, 0, 1, 0, 0.02, 0, 0, 1, -0.2, 1, 0, 0, 0, 0, 1, 0, 0.02, 0, 0, 1, -0.226, 1, 0, 0, 0, 0, 1, 0, 0.02, 0, 0, 1, -0.252, 1, 0, 0, 0, 0, 1, 0, 0.02, 0, 0, 1, -0.278, 1, 0, 0, 0, 0, 1, 0, 0.02, 0, 0, 1, -0.304, 1, 0, 0, 0, 0, 1, 0, 0.02, 0, 0, 1, -0.33, 1, 0, 0, 0, 0, 1, 0, 0.02, 0, 0, 1, -0.356, 1, 0, 0, 0, 0, 1, 0, 0.02, 0, 0, 1, -0.382, 1, 0, 0, 0, 0, 1, 0, 0.02, 0, 0, 1, -0.408)
+
+[sub_resource type="BoxMesh" id="BoxMesh_muzzle_brake"]
+material = SubResource("StandardMaterial3D_dark_metal")
+size = Vector3(0.1, 0.056, 0.05)
 
 [sub_resource type="BoxMesh" id="BoxMesh_forend"]
 material = SubResource("StandardMaterial3D_grip")
@@ -46,7 +94,37 @@ size = Vector3(0.076, 0.05, 0.22)
 
 [sub_resource type="BoxMesh" id="BoxMesh_accent"]
 material = SubResource("StandardMaterial3D_accent")
-size = Vector3(0.088, 0.014, 0.18)
+size = Vector3(0.088, 0.012, 0.18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sight_mount"]
+material = SubResource("StandardMaterial3D_dark_metal")
+size = Vector3(0.045, 0.016, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sight_post"]
+material = SubResource("StandardMaterial3D_gunmetal")
+size = Vector3(0.006, 0.048, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sight_top"]
+material = SubResource("StandardMaterial3D_gunmetal")
+size = Vector3(0.05, 0.006, 0.012)
+
+[sub_resource type="QuadMesh" id="QuadMesh_holo_glass"]
+material = SubResource("StandardMaterial3D_holo_glass")
+size = Vector2(0.038, 0.04)
+
+[sub_resource type="TorusMesh" id="TorusMesh_reticle"]
+material = SubResource("StandardMaterial3D_reticle")
+inner_radius = 0.0065
+outer_radius = 0.0078
+rings = 16
+ring_segments = 4
+
+[sub_resource type="SphereMesh" id="SphereMesh_reticle_dot"]
+material = SubResource("StandardMaterial3D_reticle")
+radius = 0.0012
+height = 0.0024
+radial_segments = 6
+rings = 3
 
 [sub_resource type="SphereMesh" id="SphereMesh_flash"]
 material = SubResource("StandardMaterial3D_flash")
@@ -54,6 +132,66 @@ radius = 0.07
 height = 0.14
 radial_segments = 8
 rings = 4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_spark"]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_spark"]
+material = SubResource("StandardMaterial3D_spark")
+size = Vector2(0.012, 0.09)
+
+[sub_resource type="Curve" id="Curve_spark_scale"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_spark_scale"]
+curve = SubResource("Curve_spark_scale")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_muzzle_sparks"]
+particle_flag_align_y = true
+direction = Vector3(0, 0, -1)
+spread = 22.0
+initial_velocity_min = 4.0
+initial_velocity_max = 9.0
+gravity = Vector3(0, -6, 0)
+damping_min = 2.0
+damping_max = 4.0
+scale_min = 0.5
+scale_max = 1.0
+scale_curve = SubResource("CurveTexture_spark_scale")
+color = Color(4, 2.2, 0.7, 1)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_impact_world"]
+particle_flag_align_y = true
+direction = Vector3(0, 1, 0)
+spread = 60.0
+initial_velocity_min = 2.5
+initial_velocity_max = 6.0
+gravity = Vector3(0, -9.8, 0)
+damping_min = 1.0
+damping_max = 2.0
+scale_min = 0.5
+scale_max = 1.0
+scale_curve = SubResource("CurveTexture_spark_scale")
+color = Color(3.6, 2.6, 1.2, 1)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_impact_enemy"]
+particle_flag_align_y = true
+direction = Vector3(0, 1, 0)
+spread = 70.0
+initial_velocity_min = 2.0
+initial_velocity_max = 5.0
+gravity = Vector3(0, -9.8, 0)
+damping_min = 1.0
+damping_max = 2.0
+scale_min = 0.6
+scale_max = 1.2
+scale_curve = SubResource("CurveTexture_spark_scale")
+color = Color(4, 0.55, 0.15, 1)
 
 [node name="Shotgun" type="Node3D"]
 script = ExtResource("1_shotgun_script")
@@ -65,6 +203,26 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.01, -0.04)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_receiver")
 
+[node name="ReceiverTop" type="MeshInstance3D" parent="ViewmodelPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -0.04)
+cast_shadow = 0
+mesh = SubResource("PrismMesh_receiver_top")
+
+[node name="ChamferLeft" type="MeshInstance3D" parent="ViewmodelPivot"]
+transform = Transform3D(0.939693, 0.34202, 0, -0.34202, 0.939693, 0, 0, 0, 1, -0.045, -0.04, -0.04)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_chamfer")
+
+[node name="ChamferRight" type="MeshInstance3D" parent="ViewmodelPivot"]
+transform = Transform3D(0.939693, -0.34202, 0, 0.34202, 0.939693, 0, 0, 0, 1, 0.045, -0.04, -0.04)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_chamfer")
+
+[node name="Grip" type="MeshInstance3D" parent="ViewmodelPivot"]
+transform = Transform3D(1, 0, 0, 0, 0.939693, 0.34202, 0, -0.34202, 0.939693, 0, -0.09, 0.05)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_grip")
+
 [node name="BarrelLeft" type="MeshInstance3D" parent="ViewmodelPivot"]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.022, 0.02, -0.34)
 cast_shadow = 0
@@ -75,15 +233,66 @@ transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.022, 0.02, -0.34)
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_barrel")
 
+[node name="ShroudTop" type="MeshInstance3D" parent="ViewmodelPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.056, -0.305)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_shroud_top")
+
+[node name="HeatSinkFins" type="MultiMeshInstance3D" parent="ViewmodelPivot"]
+cast_shadow = 0
+multimesh = SubResource("MultiMesh_fins")
+
+[node name="MuzzleBrake" type="MeshInstance3D" parent="ViewmodelPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -0.545)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_muzzle_brake")
+
 [node name="Forend" type="MeshInstance3D" parent="ViewmodelPivot"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.022, -0.27)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_forend")
 
 [node name="AccentStrip" type="MeshInstance3D" parent="ViewmodelPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -0.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -0.04)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_accent")
+
+[node name="HoloSight" type="Node3D" parent="ViewmodelPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.073, -0.06)
+
+[node name="Mount" type="MeshInstance3D" parent="ViewmodelPivot/HoloSight"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_sight_mount")
+
+[node name="PostLeft" type="MeshInstance3D" parent="ViewmodelPivot/HoloSight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.022, 0.03, -0.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_sight_post")
+
+[node name="PostRight" type="MeshInstance3D" parent="ViewmodelPivot/HoloSight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.022, 0.03, -0.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_sight_post")
+
+[node name="TopBar" type="MeshInstance3D" parent="ViewmodelPivot/HoloSight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.055, -0.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_sight_top")
+
+[node name="Glass" type="MeshInstance3D" parent="ViewmodelPivot/HoloSight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.031, -0.02)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_holo_glass")
+
+[node name="Reticle" type="MeshInstance3D" parent="ViewmodelPivot/HoloSight"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.031, -0.021)
+cast_shadow = 0
+mesh = SubResource("TorusMesh_reticle")
+
+[node name="ReticleDot" type="MeshInstance3D" parent="ViewmodelPivot/HoloSight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.031, -0.021)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_reticle_dot")
 
 [node name="MuzzleFlash" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -0.6)
@@ -97,3 +306,43 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -0.58)
 visible = false
 cast_shadow = 0
 mesh = SubResource("SphereMesh_flash")
+
+[node name="MuzzleSparks" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -0.6)
+cast_shadow = 0
+emitting = false
+amount = 18
+lifetime = 0.28
+one_shot = true
+explosiveness = 1.0
+randomness = 0.4
+local_coords = false
+visibility_aabb = AABB(-3, -3, -5, 6, 6, 6)
+process_material = SubResource("ParticleProcessMaterial_muzzle_sparks")
+draw_pass_1 = SubResource("QuadMesh_spark")
+
+[node name="ImpactSparksWorld" type="GPUParticles3D" parent="."]
+top_level = true
+cast_shadow = 0
+emitting = false
+amount = 10
+lifetime = 0.4
+one_shot = true
+explosiveness = 1.0
+randomness = 0.4
+visibility_aabb = AABB(-2, -2, -2, 4, 4, 4)
+process_material = SubResource("ParticleProcessMaterial_impact_world")
+draw_pass_1 = SubResource("QuadMesh_spark")
+
+[node name="ImpactSparksEnemy" type="GPUParticles3D" parent="."]
+top_level = true
+cast_shadow = 0
+emitting = false
+amount = 12
+lifetime = 0.35
+one_shot = true
+explosiveness = 1.0
+randomness = 0.4
+visibility_aabb = AABB(-2, -2, -2, 4, 4, 4)
+process_material = SubResource("ParticleProcessMaterial_impact_enemy")
+draw_pass_1 = SubResource("QuadMesh_spark")

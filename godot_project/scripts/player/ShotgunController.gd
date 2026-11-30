@@ -11,12 +11,22 @@ class_name ShotgunController
 @onready var viewmodel_pivot: Node3D = $ViewmodelPivot
 @onready var muzzle_flash: OmniLight3D = $MuzzleFlash
 @onready var muzzle_flash_mesh: MeshInstance3D = $MuzzleFlashMesh
+@onready var muzzle_sparks: GPUParticles3D = get_node_or_null("MuzzleSparks") as GPUParticles3D
+@onready var impact_sparks_world: GPUParticles3D = get_node_or_null("ImpactSparksWorld") as GPUParticles3D
+@onready var impact_sparks_enemy: GPUParticles3D = get_node_or_null("ImpactSparksEnemy") as GPUParticles3D
+
+const IMPACT_POOL_SIZE: int = 6
+const IMPACT_SURFACE_OFFSET: float = 0.03
 
 var _cooldown_timer: float = 0.0
 var _recoil_tween: Tween = null
 var _flash_tween: Tween = null
 var _rest_position: Vector3 = Vector3.ZERO
 var _rest_rotation: Vector3 = Vector3.ZERO
+var _world_impact_pool: Array[GPUParticles3D] = []
+var _enemy_impact_pool: Array[GPUParticles3D] = []
+var _world_impact_index: int = 0
+var _enemy_impact_index: int = 0
 
 
 func _ready() -> void:
@@ -26,6 +36,8 @@ func _ready() -> void:
 	muzzle_flash.shadow_enabled = false
 	muzzle_flash.light_energy = 0.0
 	muzzle_flash_mesh.visible = false
+	_world_impact_pool = _build_impact_pool(impact_sparks_world)
+	_enemy_impact_pool = _build_impact_pool(impact_sparks_enemy)
 
 
 func _process(delta: float) -> void:
@@ -74,12 +86,18 @@ func _fire_pellets(ray_origin: Vector3, ray_forward: Vector3, exclude_rids: Arra
 		if hit_result.is_empty():
 			continue
 
+		var hit_enemy: bool = false
 		var collider_obj: Object = hit_result.get("collider", null)
 		if collider_obj is Node:
 			var collider_node: Node = collider_obj as Node
 			if collider_node.is_in_group("damageable") and collider_node.has_method("take_damage"):
 				collider_node.call("take_damage", pellet_damage)
 				any_hit = true
+				hit_enemy = true
+
+		var hit_position: Vector3 = hit_result.get("position", ray_end)
+		var hit_normal: Vector3 = hit_result.get("normal", -spread_dir)
+		_spawn_impact_sparks(hit_position, hit_normal, hit_enemy)
 
 	return any_hit
 
@@ -108,6 +126,8 @@ func _play_muzzle_flash() -> void:
 	muzzle_flash_mesh.visible = true
 	muzzle_flash_mesh.scale = Vector3.ONE * randf_range(0.85, 1.2)
 	muzzle_flash_mesh.rotation.z = randf() * TAU
+	if muzzle_sparks != null:
+		muzzle_sparks.restart()
 
 	_flash_tween = create_tween()
 	_flash_tween.set_parallel(true)
@@ -115,6 +135,43 @@ func _play_muzzle_flash() -> void:
 	_flash_tween.tween_property(muzzle_flash_mesh, "scale", Vector3.ONE * 0.25, 0.06)
 	_flash_tween.set_parallel(false)
 	_flash_tween.tween_callback(_hide_muzzle_flash)
+
+
+func _build_impact_pool(template: GPUParticles3D) -> Array[GPUParticles3D]:
+	var pool: Array[GPUParticles3D] = []
+	if template == null:
+		return pool
+	template.emitting = false
+	pool.append(template)
+	for i: int in range(IMPACT_POOL_SIZE - 1):
+		var emitter: GPUParticles3D = template.duplicate() as GPUParticles3D
+		emitter.emitting = false
+		add_child(emitter)
+		pool.append(emitter)
+	return pool
+
+
+func _spawn_impact_sparks(hit_position: Vector3, hit_normal: Vector3, hit_enemy: bool) -> void:
+	var pool: Array[GPUParticles3D] = _enemy_impact_pool if hit_enemy else _world_impact_pool
+	if pool.is_empty():
+		return
+
+	var emitter: GPUParticles3D
+	if hit_enemy:
+		emitter = pool[_enemy_impact_index]
+		_enemy_impact_index = (_enemy_impact_index + 1) % pool.size()
+	else:
+		emitter = pool[_world_impact_index]
+		_world_impact_index = (_world_impact_index + 1) % pool.size()
+
+	var normal: Vector3 = hit_normal.normalized() if hit_normal.length_squared() > 0.0001 else Vector3.UP
+	var spark_basis: Basis
+	if normal.dot(Vector3.UP) < -0.999:
+		spark_basis = Basis(Vector3.RIGHT, PI)
+	else:
+		spark_basis = Basis(Quaternion(Vector3.UP, normal))
+	emitter.global_transform = Transform3D(spark_basis, hit_position + normal * IMPACT_SURFACE_OFFSET)
+	emitter.restart()
 
 
 func _hide_muzzle_flash() -> void:

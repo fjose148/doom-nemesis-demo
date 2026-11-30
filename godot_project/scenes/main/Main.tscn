@@ -1,4 +1,4 @@
-[gd_scene load_steps=29 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/main/Main.gd" id="1_main_script"]
 [ext_resource type="PackedScene" path="res://scenes/player/Player.tscn" id="2_player_scene"]
@@ -9,48 +9,166 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/WaveSpawner.tscn" id="7_wave_spawner"]
 [ext_resource type="PackedScene" path="res://scenes/ui/HUD.tscn" id="8_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/GameOverScreen.tscn" id="9_game_over"]
+[ext_resource type="Script" path="res://scripts/vfx/FlameFlicker.gd" id="10_flame_flicker"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_industrial"]
+sky_top_color = Color(0.025, 0.02, 0.025, 1)
+sky_horizon_color = Color(0.34, 0.12, 0.05, 1)
+sky_curve = 0.12
+ground_bottom_color = Color(0.03, 0.025, 0.025, 1)
+ground_horizon_color = Color(0.34, 0.12, 0.05, 1)
+ground_curve = 0.1
+sun_angle_max = 1.0
+sun_curve = 0.05
+
+[sub_resource type="Sky" id="Sky_industrial"]
+sky_material = SubResource("ProceduralSkyMaterial_industrial")
+radiance_size = 1
 
 [sub_resource type="Environment" id="Environment_arena"]
 background_mode = 1
-background_color = Color(0.05, 0.03, 0.04, 1)
+background_color = Color(0.035, 0.025, 0.03, 1)
+sky = SubResource("Sky_industrial")
 ambient_light_source = 2
-ambient_light_color = Color(0.28, 0.23, 0.25, 1)
-ambient_light_energy = 0.85
+ambient_light_color = Color(0.27, 0.22, 0.22, 1)
+ambient_light_energy = 0.8
+reflected_light_source = 2
 tonemap_mode = 2
+tonemap_exposure = 1.05
 glow_enabled = true
-glow_intensity = 0.45
-glow_bloom = 0.12
-glow_hdr_threshold = 1.0
+glow_intensity = 0.7
+glow_strength = 1.0
+glow_bloom = 0.05
+glow_hdr_threshold = 0.85
+glow_hdr_scale = 2.0
+fog_enabled = true
+fog_light_color = Color(0.24, 0.13, 0.09, 1)
+fog_light_energy = 0.7
+fog_sun_scatter = 0.05
+fog_density = 0.011
+fog_sky_affect = 0.25
+adjustment_enabled = true
+adjustment_brightness = 0.97
+adjustment_contrast = 1.18
+adjustment_saturation = 0.82
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_grime"]
+noise_type = 3
+frequency = 0.018
+fractal_octaves = 4
+fractal_gain = 0.55
+
+[sub_resource type="Gradient" id="Gradient_roughness"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.32, 0.32, 0.32, 1, 0.9, 0.9, 0.9, 1)
+
+[sub_resource type="Gradient" id="Gradient_metal"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.45, 0.45, 0.45, 1, 1, 1, 1, 1)
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_roughness"]
+width = 512
+height = 512
+seamless = true
+color_ramp = SubResource("Gradient_roughness")
+noise = SubResource("FastNoiseLite_grime")
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_dents"]
+noise_type = 2
+frequency = 0.035
+fractal_type = 0
+cellular_return_type = 3
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_dents"]
+width = 512
+height = 512
+seamless = true
+as_normal_map = true
+bump_strength = 3.0
+noise = SubResource("FastNoiseLite_dents")
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_metal"]
+width = 512
+height = 512
+seamless = true
+invert = true
+color_ramp = SubResource("Gradient_metal")
+noise = SubResource("FastNoiseLite_grime")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_floor"]
+albedo_color = Color(0.46, 0.47, 0.5, 1)
 albedo_texture = ExtResource("3_tex_floor")
-metallic = 0.25
-roughness = 0.68
-uv1_scale = Vector3(0.25, 0.25, 0.25)
+metallic = 0.8
+metallic_texture = SubResource("NoiseTexture2D_metal")
+roughness = 1.0
+roughness_texture = SubResource("NoiseTexture2D_roughness")
+normal_enabled = true
+normal_texture = SubResource("NoiseTexture2D_dents")
 uv1_triplanar = true
 uv1_world_triplanar = true
+normal_scale = 0.55
+uv1_scale = Vector3(0.25, 0.25, 0.25)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wall"]
+albedo_color = Color(0.42, 0.42, 0.45, 1)
 albedo_texture = ExtResource("4_tex_wall")
-metallic = 0.3
-roughness = 0.62
-uv1_scale = Vector3(0.2, 0.2, 0.2)
+metallic = 0.7
+metallic_texture = SubResource("NoiseTexture2D_metal")
+roughness = 1.0
+roughness_texture = SubResource("NoiseTexture2D_roughness")
+normal_enabled = true
+normal_texture = SubResource("NoiseTexture2D_dents")
 uv1_triplanar = true
 uv1_world_triplanar = true
+normal_scale = 0.7
+uv1_scale = Vector3(0.2, 0.2, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pillar"]
+albedo_color = Color(0.3, 0.31, 0.34, 1)
+albedo_texture = ExtResource("4_tex_wall")
+metallic = 0.85
+metallic_texture = SubResource("NoiseTexture2D_metal")
+roughness = 0.9
+roughness_texture = SubResource("NoiseTexture2D_roughness")
+normal_enabled = true
+normal_texture = SubResource("NoiseTexture2D_dents")
+uv1_triplanar = true
+uv1_world_triplanar = true
+normal_scale = 0.8
+uv1_scale = Vector3(0.35, 0.35, 0.35)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_platform"]
+albedo_color = Color(0.5, 0.5, 0.53, 1)
 albedo_texture = ExtResource("5_tex_platform")
-metallic = 0.4
-roughness = 0.55
-uv1_scale = Vector3(0.25, 0.25, 0.25)
+metallic = 0.85
+metallic_texture = SubResource("NoiseTexture2D_metal")
+roughness = 0.85
+roughness_texture = SubResource("NoiseTexture2D_roughness")
+normal_enabled = true
+normal_texture = SubResource("NoiseTexture2D_dents")
 uv1_triplanar = true
 uv1_world_triplanar = true
+normal_scale = 0.5
+uv1_scale = Vector3(0.25, 0.25, 0.25)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ramp"]
+albedo_color = Color(0.85, 0.36, 0.07, 1)
+metallic = 0.55
+metallic_texture = SubResource("NoiseTexture2D_metal")
+roughness = 0.95
+roughness_texture = SubResource("NoiseTexture2D_roughness")
+normal_enabled = true
+normal_texture = SubResource("NoiseTexture2D_dents")
+uv1_triplanar = true
+uv1_world_triplanar = true
+normal_scale = 0.6
+uv1_scale = Vector3(0.5, 0.5, 0.5)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_trim"]
 albedo_color = Color(0.95, 0.22, 0.08, 1)
 emission_enabled = true
 emission = Color(1, 0.25, 0.06, 1)
-emission_energy_multiplier = 1.8
+emission_energy_multiplier = 3.0
 
 [sub_resource type="BoxMesh" id="BoxMesh_floor"]
 material = SubResource("StandardMaterial3D_floor")
@@ -81,21 +199,21 @@ size = Vector3(8, 1.6, 10)
 size = Vector3(8, 1.6, 10)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ramp"]
-material = SubResource("StandardMaterial3D_platform")
+material = SubResource("StandardMaterial3D_ramp")
 size = Vector3(4, 0.4, 6.4)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ramp"]
 size = Vector3(4, 0.4, 6.4)
 
 [sub_resource type="BoxMesh" id="BoxMesh_pillar_sq"]
-material = SubResource("StandardMaterial3D_wall")
+material = SubResource("StandardMaterial3D_pillar")
 size = Vector3(2.2, 6, 2.2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_pillar_sq"]
 size = Vector3(2.2, 6, 2.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_pillar_wide"]
-material = SubResource("StandardMaterial3D_wall")
+material = SubResource("StandardMaterial3D_pillar")
 size = Vector3(3, 6, 2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_pillar_wide"]
@@ -104,6 +222,225 @@ size = Vector3(3, 6, 2)
 [sub_resource type="BoxMesh" id="BoxMesh_pillar_trim"]
 material = SubResource("StandardMaterial3D_trim")
 size = Vector3(2.3, 0.18, 2.3)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pipe"]
+albedo_color = Color(0.36, 0.37, 0.4, 1)
+metallic = 0.92
+roughness = 0.8
+roughness_texture = SubResource("NoiseTexture2D_roughness")
+uv1_scale = Vector3(1, 12, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hazard"]
+albedo_color = Color(0.88, 0.38, 0.06, 1)
+metallic = 0.6
+roughness = 0.9
+roughness_texture = SubResource("NoiseTexture2D_roughness")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dark_steel"]
+albedo_color = Color(0.13, 0.135, 0.15, 1)
+metallic = 0.9
+roughness = 0.85
+roughness_texture = SubResource("NoiseTexture2D_roughness")
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pipe"]
+material = SubResource("StandardMaterial3D_pipe")
+top_radius = 0.17
+bottom_radius = 0.17
+height = 51.5
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_flange"]
+material = SubResource("StandardMaterial3D_hazard")
+top_radius = 0.23
+bottom_radius = 0.23
+height = 0.14
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="BoxMesh_bracket"]
+material = SubResource("StandardMaterial3D_dark_steel")
+size = Vector3(0.6, 0.7, 0.6)
+
+[sub_resource type="MultiMesh" id="MultiMesh_flanges"]
+transform_format = 1
+instance_count = 36
+mesh = SubResource("CylinderMesh_flange")
+buffer = PackedFloat32Array(0, -1, 0, -20, 1, 0, 0, 8.35, 0, 0, 1, -12, 0, -1, 0, -12, 1, 0, 0, 8.35, 0, 0, 1, -12, 0, -1, 0, -4, 1, 0, 0, 8.35, 0, 0, 1, -12, 0, -1, 0, 4, 1, 0, 0, 8.35, 0, 0, 1, -12, 0, -1, 0, 12, 1, 0, 0, 8.35, 0, 0, 1, -12, 0, -1, 0, 20, 1, 0, 0, 8.35, 0, 0, 1, -12, 0, -1, 0, -20, 1, 0, 0, 8.35, 0, 0, 1, -11.4, 0, -1, 0, -12, 1, 0, 0, 8.35, 0, 0, 1, -11.4, 0, -1, 0, -4, 1, 0, 0, 8.35, 0, 0, 1, -11.4, 0, -1, 0, 4, 1, 0, 0, 8.35, 0, 0, 1, -11.4, 0, -1, 0, 12, 1, 0, 0, 8.35, 0, 0, 1, -11.4, 0, -1, 0, 20, 1, 0, 0, 8.35, 0, 0, 1, -11.4, 0, -1, 0, -20, 1, 0, 0, 8.35, 0, 0, 1, 12, 0, -1, 0, -12, 1, 0, 0, 8.35, 0, 0, 1, 12, 0, -1, 0, -4, 1, 0, 0, 8.35, 0, 0, 1, 12, 0, -1, 0, 4, 1, 0, 0, 8.35, 0, 0, 1, 12, 0, -1, 0, 12, 1, 0, 0, 8.35, 0, 0, 1, 12, 0, -1, 0, 20, 1, 0, 0, 8.35, 0, 0, 1, 12, 1, 0, 0, -6, 0, 0, -1, 7.75, 0, 1, 0, -20, 1, 0, 0, -6, 0, 0, -1, 7.75, 0, 1, 0, -12, 1, 0, 0, -6, 0, 0, -1, 7.75, 0, 1, 0, -4, 1, 0, 0, -6, 0, 0, -1, 7.75, 0, 1, 0, 4, 1, 0, 0, -6, 0, 0, -1, 7.75, 0, 1, 0, 12, 1, 0, 0, -6, 0, 0, -1, 7.75, 0, 1, 0, 20, 1, 0, 0, 6, 0, 0, -1, 7.75, 0, 1, 0, -20, 1, 0, 0, 6, 0, 0, -1, 7.75, 0, 1, 0, -12, 1, 0, 0, 6, 0, 0, -1, 7.75, 0, 1, 0, -4, 1, 0, 0, 6, 0, 0, -1, 7.75, 0, 1, 0, 4, 1, 0, 0, 6, 0, 0, -1, 7.75, 0, 1, 0, 12, 1, 0, 0, 6, 0, 0, -1, 7.75, 0, 1, 0, 20, 1, 0, 0, 6.6, 0, 0, -1, 7.75, 0, 1, 0, -20, 1, 0, 0, 6.6, 0, 0, -1, 7.75, 0, 1, 0, -12, 1, 0, 0, 6.6, 0, 0, -1, 7.75, 0, 1, 0, -4, 1, 0, 0, 6.6, 0, 0, -1, 7.75, 0, 1, 0, 4, 1, 0, 0, 6.6, 0, 0, -1, 7.75, 0, 1, 0, 12, 1, 0, 0, 6.6, 0, 0, -1, 7.75, 0, 1, 0, 20)
+
+[sub_resource type="MultiMesh" id="MultiMesh_brackets"]
+transform_format = 1
+instance_count = 12
+mesh = SubResource("BoxMesh_bracket")
+buffer = PackedFloat32Array(1, 0, 0, -24.6, 0, 1, 0, 8.35, 0, 0, 1, -12, 1, 0, 0, 24.6, 0, 1, 0, 8.35, 0, 0, 1, -12, 1, 0, 0, -24.6, 0, 1, 0, 8.35, 0, 0, 1, -11.4, 1, 0, 0, 24.6, 0, 1, 0, 8.35, 0, 0, 1, -11.4, 1, 0, 0, -24.6, 0, 1, 0, 8.35, 0, 0, 1, 12, 1, 0, 0, 24.6, 0, 1, 0, 8.35, 0, 0, 1, 12, 1, 0, 0, -6, 0, 1, 0, 7.75, 0, 0, 1, -24.6, 1, 0, 0, -6, 0, 1, 0, 7.75, 0, 0, 1, 24.6, 1, 0, 0, 6, 0, 1, 0, 7.75, 0, 0, 1, -24.6, 1, 0, 0, 6, 0, 1, 0, 7.75, 0, 0, 1, 24.6, 1, 0, 0, 6.6, 0, 1, 0, 7.75, 0, 0, 1, -24.6, 1, 0, 0, 6.6, 0, 1, 0, 7.75, 0, 0, 1, 24.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rail_post"]
+material = SubResource("StandardMaterial3D_dark_steel")
+size = Vector3(0.08, 1.0, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rail_long"]
+material = SubResource("StandardMaterial3D_hazard")
+size = Vector3(0.07, 0.07, 9.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rail_short"]
+material = SubResource("StandardMaterial3D_hazard")
+size = Vector3(1.95, 0.07, 0.07)
+
+[sub_resource type="MultiMesh" id="MultiMesh_rail_posts"]
+transform_format = 1
+instance_count = 28
+mesh = SubResource("BoxMesh_rail_post")
+buffer = PackedFloat32Array(1, 0, 0, -18.92, 0, 1, 0, 2.1, 0, 0, 1, -4.9, 1, 0, 0, -18.92, 0, 1, 0, 2.1, 0, 0, 1, -2.45, 1, 0, 0, -18.92, 0, 1, 0, 2.1, 0, 0, 1, 0, 1, 0, 0, -18.92, 0, 1, 0, 2.1, 0, 0, 1, 2.45, 1, 0, 0, -18.92, 0, 1, 0, 2.1, 0, 0, 1, 4.9, 1, 0, 0, -11.08, 0, 1, 0, 2.1, 0, 0, 1, -4.9, 1, 0, 0, -11.08, 0, 1, 0, 2.1, 0, 0, 1, -2.45, 1, 0, 0, -11.08, 0, 1, 0, 2.1, 0, 0, 1, 0, 1, 0, 0, -11.08, 0, 1, 0, 2.1, 0, 0, 1, 2.45, 1, 0, 0, -11.08, 0, 1, 0, 2.1, 0, 0, 1, 4.9, 1, 0, 0, -17.05, 0, 1, 0, 2.1, 0, 0, 1, -4.92, 1, 0, 0, -12.95, 0, 1, 0, 2.1, 0, 0, 1, -4.92, 1, 0, 0, -17.05, 0, 1, 0, 2.1, 0, 0, 1, 4.92, 1, 0, 0, -12.95, 0, 1, 0, 2.1, 0, 0, 1, 4.92, 1, 0, 0, 11.08, 0, 1, 0, 2.1, 0, 0, 1, -4.9, 1, 0, 0, 11.08, 0, 1, 0, 2.1, 0, 0, 1, -2.45, 1, 0, 0, 11.08, 0, 1, 0, 2.1, 0, 0, 1, 0, 1, 0, 0, 11.08, 0, 1, 0, 2.1, 0, 0, 1, 2.45, 1, 0, 0, 11.08, 0, 1, 0, 2.1, 0, 0, 1, 4.9, 1, 0, 0, 18.92, 0, 1, 0, 2.1, 0, 0, 1, -4.9, 1, 0, 0, 18.92, 0, 1, 0, 2.1, 0, 0, 1, -2.45, 1, 0, 0, 18.92, 0, 1, 0, 2.1, 0, 0, 1, 0, 1, 0, 0, 18.92, 0, 1, 0, 2.1, 0, 0, 1, 2.45, 1, 0, 0, 18.92, 0, 1, 0, 2.1, 0, 0, 1, 4.9, 1, 0, 0, 12.95, 0, 1, 0, 2.1, 0, 0, 1, -4.92, 1, 0, 0, 17.05, 0, 1, 0, 2.1, 0, 0, 1, -4.92, 1, 0, 0, 12.95, 0, 1, 0, 2.1, 0, 0, 1, 4.92, 1, 0, 0, 17.05, 0, 1, 0, 2.1, 0, 0, 1, 4.92)
+
+[sub_resource type="MultiMesh" id="MultiMesh_rail_long"]
+transform_format = 1
+instance_count = 8
+mesh = SubResource("BoxMesh_rail_long")
+buffer = PackedFloat32Array(1, 0, 0, -18.92, 0, 1, 0, 2.58, 0, 0, 1, 0, 1, 0, 0, -18.92, 0, 1, 0, 2.1, 0, 0, 1, 0, 1, 0, 0, -11.08, 0, 1, 0, 2.58, 0, 0, 1, 0, 1, 0, 0, -11.08, 0, 1, 0, 2.1, 0, 0, 1, 0, 1, 0, 0, 11.08, 0, 1, 0, 2.58, 0, 0, 1, 0, 1, 0, 0, 11.08, 0, 1, 0, 2.1, 0, 0, 1, 0, 1, 0, 0, 18.92, 0, 1, 0, 2.58, 0, 0, 1, 0, 1, 0, 0, 18.92, 0, 1, 0, 2.1, 0, 0, 1, 0)
+
+[sub_resource type="MultiMesh" id="MultiMesh_rail_short"]
+transform_format = 1
+instance_count = 16
+mesh = SubResource("BoxMesh_rail_short")
+buffer = PackedFloat32Array(1, 0, 0, -18, 0, 1, 0, 2.58, 0, 0, 1, -4.92, 1, 0, 0, -18, 0, 1, 0, 2.1, 0, 0, 1, -4.92, 1, 0, 0, -12, 0, 1, 0, 2.58, 0, 0, 1, -4.92, 1, 0, 0, -12, 0, 1, 0, 2.1, 0, 0, 1, -4.92, 1, 0, 0, -18, 0, 1, 0, 2.58, 0, 0, 1, 4.92, 1, 0, 0, -18, 0, 1, 0, 2.1, 0, 0, 1, 4.92, 1, 0, 0, -12, 0, 1, 0, 2.58, 0, 0, 1, 4.92, 1, 0, 0, -12, 0, 1, 0, 2.1, 0, 0, 1, 4.92, 1, 0, 0, 12, 0, 1, 0, 2.58, 0, 0, 1, -4.92, 1, 0, 0, 12, 0, 1, 0, 2.1, 0, 0, 1, -4.92, 1, 0, 0, 18, 0, 1, 0, 2.58, 0, 0, 1, -4.92, 1, 0, 0, 18, 0, 1, 0, 2.1, 0, 0, 1, -4.92, 1, 0, 0, 12, 0, 1, 0, 2.58, 0, 0, 1, 4.92, 1, 0, 0, 12, 0, 1, 0, 2.1, 0, 0, 1, 4.92, 1, 0, 0, 18, 0, 1, 0, 2.58, 0, 0, 1, 4.92, 1, 0, 0, 18, 0, 1, 0, 2.1, 0, 0, 1, 4.92)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_band_ns"]
+material = SubResource("StandardMaterial3D_hazard")
+size = Vector3(50, 0.35, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_band_ew"]
+material = SubResource("StandardMaterial3D_hazard")
+size = Vector3(0.08, 0.35, 50)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_brazier_base"]
+material = SubResource("StandardMaterial3D_dark_steel")
+top_radius = 0.2
+bottom_radius = 0.42
+height = 1.0
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_brazier_bowl"]
+material = SubResource("StandardMaterial3D_pipe")
+top_radius = 0.68
+bottom_radius = 0.34
+height = 0.38
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_coals"]
+albedo_color = Color(0.25, 0.05, 0.01, 1)
+roughness = 1.0
+emission_enabled = true
+emission = Color(1, 0.36, 0.06, 1)
+emission_energy_multiplier = 4.0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_coals"]
+material = SubResource("StandardMaterial3D_coals")
+top_radius = 0.6
+bottom_radius = 0.6
+height = 0.06
+radial_segments = 8
+rings = 1
+
+[sub_resource type="Gradient" id="Gradient_soft_dot"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.45, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_soft_dot"]
+gradient = SubResource("Gradient_soft_dot")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fire_particle"]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("GradientTexture2D_soft_dot")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_flame"]
+material = SubResource("StandardMaterial3D_fire_particle")
+size = Vector2(0.55, 0.55)
+
+[sub_resource type="QuadMesh" id="QuadMesh_ember"]
+material = SubResource("StandardMaterial3D_fire_particle")
+size = Vector2(0.07, 0.07)
+
+[sub_resource type="Gradient" id="Gradient_flame"]
+offsets = PackedFloat32Array(0, 0.25, 0.65, 1)
+colors = PackedColorArray(3.2, 2.2, 0.8, 1, 3, 1.1, 0.2, 0.9, 1.6, 0.3, 0.05, 0.5, 0.3, 0.05, 0.02, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_flame"]
+gradient = SubResource("Gradient_flame")
+width = 64
+use_hdr = true
+
+[sub_resource type="Curve" id="Curve_flame_scale"]
+_data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(0.3, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.15), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_flame_scale"]
+curve = SubResource("Curve_flame_scale")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_flame"]
+emission_shape = 1
+emission_sphere_radius = 0.32
+direction = Vector3(0, 1, 0)
+spread = 12.0
+initial_velocity_min = 0.6
+initial_velocity_max = 1.3
+gravity = Vector3(0, 1.8, 0)
+damping_min = 0.4
+damping_max = 0.8
+scale_min = 0.7
+scale_max = 1.2
+scale_curve = SubResource("CurveTexture_flame_scale")
+color_ramp = SubResource("GradientTexture1D_flame")
+
+[sub_resource type="Gradient" id="Gradient_ember"]
+offsets = PackedFloat32Array(0, 0.15, 0.8, 1)
+colors = PackedColorArray(3, 1.3, 0.3, 0, 3, 1.2, 0.25, 1, 2, 0.5, 0.08, 0.8, 1, 0.2, 0.05, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_ember"]
+gradient = SubResource("Gradient_ember")
+width = 64
+use_hdr = true
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_brazier_embers"]
+emission_shape = 1
+emission_sphere_radius = 0.35
+direction = Vector3(0, 1, 0)
+spread = 25.0
+initial_velocity_min = 1.2
+initial_velocity_max = 2.4
+gravity = Vector3(0.15, 0.25, 0.1)
+damping_min = 0.2
+damping_max = 0.5
+scale_min = 0.6
+scale_max = 1.3
+color_ramp = SubResource("GradientTexture1D_ember")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_air_embers"]
+emission_shape = 3
+emission_box_extents = Vector3(23, 3.5, 23)
+direction = Vector3(0, 1, 0)
+spread = 60.0
+initial_velocity_min = 0.15
+initial_velocity_max = 0.55
+gravity = Vector3(0.12, 0.08, 0.05)
+scale_min = 0.5
+scale_max = 1.1
+color_ramp = SubResource("GradientTexture1D_ember")
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main_script")
@@ -344,6 +681,289 @@ mesh = SubResource("BoxMesh_pillar_wide")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/PillarSouth"]
 shape = SubResource("BoxShape3D_pillar_wide")
+
+[node name="Decor" type="Node3D" parent="."]
+
+[node name="CeilingPipes" type="Node3D" parent="Decor"]
+
+[node name="PipeX1" type="MeshInstance3D" parent="Decor/CeilingPipes"]
+position = Vector3(0, 8.35, -12)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("CylinderMesh_pipe")
+
+[node name="PipeX2" type="MeshInstance3D" parent="Decor/CeilingPipes"]
+position = Vector3(0, 8.35, -11.4)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("CylinderMesh_pipe")
+
+[node name="PipeX3" type="MeshInstance3D" parent="Decor/CeilingPipes"]
+position = Vector3(0, 8.35, 12)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("CylinderMesh_pipe")
+
+[node name="PipeZ1" type="MeshInstance3D" parent="Decor/CeilingPipes"]
+position = Vector3(-6, 7.75, 0)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("CylinderMesh_pipe")
+
+[node name="PipeZ2" type="MeshInstance3D" parent="Decor/CeilingPipes"]
+position = Vector3(6, 7.75, 0)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("CylinderMesh_pipe")
+
+[node name="PipeZ3" type="MeshInstance3D" parent="Decor/CeilingPipes"]
+position = Vector3(6.6, 7.75, 0)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("CylinderMesh_pipe")
+
+[node name="Flanges" type="MultiMeshInstance3D" parent="Decor/CeilingPipes"]
+cast_shadow = 0
+multimesh = SubResource("MultiMesh_flanges")
+
+[node name="Brackets" type="MultiMeshInstance3D" parent="Decor/CeilingPipes"]
+cast_shadow = 0
+multimesh = SubResource("MultiMesh_brackets")
+
+[node name="Railings" type="Node3D" parent="Decor"]
+
+[node name="Posts" type="MultiMeshInstance3D" parent="Decor/Railings"]
+cast_shadow = 0
+multimesh = SubResource("MultiMesh_rail_posts")
+
+[node name="LongRails" type="MultiMeshInstance3D" parent="Decor/Railings"]
+cast_shadow = 0
+multimesh = SubResource("MultiMesh_rail_long")
+
+[node name="ShortRails" type="MultiMeshInstance3D" parent="Decor/Railings"]
+cast_shadow = 0
+multimesh = SubResource("MultiMesh_rail_short")
+
+[node name="WallBands" type="Node3D" parent="Decor"]
+
+[node name="BandNorth" type="MeshInstance3D" parent="Decor/WallBands"]
+position = Vector3(0, 0.75, -24.96)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_wall_band_ns")
+
+[node name="BandSouth" type="MeshInstance3D" parent="Decor/WallBands"]
+position = Vector3(0, 0.75, 24.96)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_wall_band_ns")
+
+[node name="BandWest" type="MeshInstance3D" parent="Decor/WallBands"]
+position = Vector3(-24.96, 0.75, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_wall_band_ew")
+
+[node name="BandEast" type="MeshInstance3D" parent="Decor/WallBands"]
+position = Vector3(24.96, 0.75, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_wall_band_ew")
+
+[node name="Braziers" type="Node3D" parent="Decor"]
+
+[node name="BrazierNW" type="Node3D" parent="Decor/Braziers"]
+position = Vector3(-23, 0, -23)
+
+[node name="Base" type="MeshInstance3D" parent="Decor/Braziers/BrazierNW"]
+position = Vector3(0, 0.5, 0)
+mesh = SubResource("CylinderMesh_brazier_base")
+
+[node name="Bowl" type="MeshInstance3D" parent="Decor/Braziers/BrazierNW"]
+position = Vector3(0, 1.17, 0)
+mesh = SubResource("CylinderMesh_brazier_bowl")
+
+[node name="Coals" type="MeshInstance3D" parent="Decor/Braziers/BrazierNW"]
+position = Vector3(0, 1.33, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_coals")
+
+[node name="Flames" type="GPUParticles3D" parent="Decor/Braziers/BrazierNW"]
+position = Vector3(0, 1.45, 0)
+cast_shadow = 0
+amount = 22
+lifetime = 0.8
+randomness = 0.3
+visibility_aabb = AABB(-1, -0.5, -1, 2, 3, 2)
+process_material = SubResource("ParticleProcessMaterial_flame")
+draw_pass_1 = SubResource("QuadMesh_flame")
+
+[node name="Embers" type="GPUParticles3D" parent="Decor/Braziers/BrazierNW"]
+position = Vector3(0, 1.5, 0)
+cast_shadow = 0
+amount = 10
+lifetime = 2.6
+randomness = 0.5
+visibility_aabb = AABB(-3, -0.5, -3, 6, 8, 6)
+process_material = SubResource("ParticleProcessMaterial_brazier_embers")
+draw_pass_1 = SubResource("QuadMesh_ember")
+
+[node name="FireLight" type="OmniLight3D" parent="Decor/Braziers/BrazierNW"]
+position = Vector3(0, 2.1, 0)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.2
+light_specular = 0.6
+shadow_enabled = false
+omni_range = 9.0
+omni_attenuation = 1.3
+script = ExtResource("10_flame_flicker")
+base_energy = 2.2
+phase = 0.0
+
+[node name="BrazierNE" type="Node3D" parent="Decor/Braziers"]
+position = Vector3(23, 0, -23)
+
+[node name="Base" type="MeshInstance3D" parent="Decor/Braziers/BrazierNE"]
+position = Vector3(0, 0.5, 0)
+mesh = SubResource("CylinderMesh_brazier_base")
+
+[node name="Bowl" type="MeshInstance3D" parent="Decor/Braziers/BrazierNE"]
+position = Vector3(0, 1.17, 0)
+mesh = SubResource("CylinderMesh_brazier_bowl")
+
+[node name="Coals" type="MeshInstance3D" parent="Decor/Braziers/BrazierNE"]
+position = Vector3(0, 1.33, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_coals")
+
+[node name="Flames" type="GPUParticles3D" parent="Decor/Braziers/BrazierNE"]
+position = Vector3(0, 1.45, 0)
+cast_shadow = 0
+amount = 22
+lifetime = 0.8
+randomness = 0.3
+visibility_aabb = AABB(-1, -0.5, -1, 2, 3, 2)
+process_material = SubResource("ParticleProcessMaterial_flame")
+draw_pass_1 = SubResource("QuadMesh_flame")
+
+[node name="Embers" type="GPUParticles3D" parent="Decor/Braziers/BrazierNE"]
+position = Vector3(0, 1.5, 0)
+cast_shadow = 0
+amount = 10
+lifetime = 2.6
+randomness = 0.5
+visibility_aabb = AABB(-3, -0.5, -3, 6, 8, 6)
+process_material = SubResource("ParticleProcessMaterial_brazier_embers")
+draw_pass_1 = SubResource("QuadMesh_ember")
+
+[node name="FireLight" type="OmniLight3D" parent="Decor/Braziers/BrazierNE"]
+position = Vector3(0, 2.1, 0)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.2
+light_specular = 0.6
+shadow_enabled = false
+omni_range = 9.0
+omni_attenuation = 1.3
+script = ExtResource("10_flame_flicker")
+base_energy = 2.2
+phase = 1.7
+
+[node name="BrazierSW" type="Node3D" parent="Decor/Braziers"]
+position = Vector3(-23, 0, 23)
+
+[node name="Base" type="MeshInstance3D" parent="Decor/Braziers/BrazierSW"]
+position = Vector3(0, 0.5, 0)
+mesh = SubResource("CylinderMesh_brazier_base")
+
+[node name="Bowl" type="MeshInstance3D" parent="Decor/Braziers/BrazierSW"]
+position = Vector3(0, 1.17, 0)
+mesh = SubResource("CylinderMesh_brazier_bowl")
+
+[node name="Coals" type="MeshInstance3D" parent="Decor/Braziers/BrazierSW"]
+position = Vector3(0, 1.33, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_coals")
+
+[node name="Flames" type="GPUParticles3D" parent="Decor/Braziers/BrazierSW"]
+position = Vector3(0, 1.45, 0)
+cast_shadow = 0
+amount = 22
+lifetime = 0.8
+randomness = 0.3
+visibility_aabb = AABB(-1, -0.5, -1, 2, 3, 2)
+process_material = SubResource("ParticleProcessMaterial_flame")
+draw_pass_1 = SubResource("QuadMesh_flame")
+
+[node name="Embers" type="GPUParticles3D" parent="Decor/Braziers/BrazierSW"]
+position = Vector3(0, 1.5, 0)
+cast_shadow = 0
+amount = 10
+lifetime = 2.6
+randomness = 0.5
+visibility_aabb = AABB(-3, -0.5, -3, 6, 8, 6)
+process_material = SubResource("ParticleProcessMaterial_brazier_embers")
+draw_pass_1 = SubResource("QuadMesh_ember")
+
+[node name="FireLight" type="OmniLight3D" parent="Decor/Braziers/BrazierSW"]
+position = Vector3(0, 2.1, 0)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.2
+light_specular = 0.6
+shadow_enabled = false
+omni_range = 9.0
+omni_attenuation = 1.3
+script = ExtResource("10_flame_flicker")
+base_energy = 2.2
+phase = 3.1
+
+[node name="BrazierSE" type="Node3D" parent="Decor/Braziers"]
+position = Vector3(23, 0, 23)
+
+[node name="Base" type="MeshInstance3D" parent="Decor/Braziers/BrazierSE"]
+position = Vector3(0, 0.5, 0)
+mesh = SubResource("CylinderMesh_brazier_base")
+
+[node name="Bowl" type="MeshInstance3D" parent="Decor/Braziers/BrazierSE"]
+position = Vector3(0, 1.17, 0)
+mesh = SubResource("CylinderMesh_brazier_bowl")
+
+[node name="Coals" type="MeshInstance3D" parent="Decor/Braziers/BrazierSE"]
+position = Vector3(0, 1.33, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_coals")
+
+[node name="Flames" type="GPUParticles3D" parent="Decor/Braziers/BrazierSE"]
+position = Vector3(0, 1.45, 0)
+cast_shadow = 0
+amount = 22
+lifetime = 0.8
+randomness = 0.3
+visibility_aabb = AABB(-1, -0.5, -1, 2, 3, 2)
+process_material = SubResource("ParticleProcessMaterial_flame")
+draw_pass_1 = SubResource("QuadMesh_flame")
+
+[node name="Embers" type="GPUParticles3D" parent="Decor/Braziers/BrazierSE"]
+position = Vector3(0, 1.5, 0)
+cast_shadow = 0
+amount = 10
+lifetime = 2.6
+randomness = 0.5
+visibility_aabb = AABB(-3, -0.5, -3, 6, 8, 6)
+process_material = SubResource("ParticleProcessMaterial_brazier_embers")
+draw_pass_1 = SubResource("QuadMesh_ember")
+
+[node name="FireLight" type="OmniLight3D" parent="Decor/Braziers/BrazierSE"]
+position = Vector3(0, 2.1, 0)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.2
+light_specular = 0.6
+shadow_enabled = false
+omni_range = 9.0
+omni_attenuation = 1.3
+script = ExtResource("10_flame_flicker")
+base_energy = 2.2
+phase = 4.6
+
+[node name="FloatingEmbers" type="GPUParticles3D" parent="Decor"]
+position = Vector3(0, 3.5, 0)
+cast_shadow = 0
+amount = 140
+lifetime = 9.0
+preprocess = 9.0
+randomness = 0.6
+visibility_aabb = AABB(-26, -5, -26, 52, 14, 52)
+process_material = SubResource("ParticleProcessMaterial_air_embers")
+draw_pass_1 = SubResource("QuadMesh_ember")
 
 [node name="SpawnPoints" type="Node3D" parent="."]
 

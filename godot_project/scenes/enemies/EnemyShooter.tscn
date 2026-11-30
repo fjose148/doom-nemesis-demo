@@ -8,46 +8,77 @@ radius = 0.45
 height = 1.8
 
 [sub_resource type="StandardMaterial3D" id="Mat_shell"]
+albedo_color = Color(0.22, 0.2, 0.26, 1)
+metallic = 0.85
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="Mat_limb"]
+albedo_color = Color(0.09, 0.09, 0.1, 1)
+metallic = 0.9
+roughness = 0.42
+
+[sub_resource type="StandardMaterial3D" id="Mat_trim"]
 albedo_color = Color(0.42, 0.12, 0.62, 1)
 metallic = 0.5
 roughness = 0.4
 
-[sub_resource type="CapsuleMesh" id="Mesh_body"]
-material = SubResource("Mat_shell")
-radius = 0.4
-height = 1.4
-radial_segments = 12
-rings = 4
+[sub_resource type="StandardMaterial3D" id="Mat_visor"]
+albedo_color = Color(1, 0.06, 0.03, 1)
+metallic = 0
+roughness = 0.3
+emission_enabled = true
+emission = Color(1, 0.07, 0.03, 1)
+emission_energy_multiplier = 8
 
 [sub_resource type="StandardMaterial3D" id="Mat_core"]
-shading_mode = 0
-albedo_color = Color(0.2, 0.95, 1, 1)
+albedo_color = Color(0.75, 0.2, 1, 1)
+metallic = 0
+roughness = 0.3
+emission_enabled = true
+emission = Color(0.75, 0.2, 1, 1)
+emission_energy_multiplier = 5
+
+[sub_resource type="BoxMesh" id="Mesh_leg"]
+material = SubResource("Mat_limb")
+size = Vector3(0.15, 0.8, 0.17)
+
+[sub_resource type="BoxMesh" id="Mesh_pelvis"]
+material = SubResource("Mat_shell")
+size = Vector3(0.42, 0.18, 0.26)
+
+[sub_resource type="BoxMesh" id="Mesh_torso"]
+material = SubResource("Mat_shell")
+size = Vector3(0.58, 0.55, 0.36)
+
+[sub_resource type="BoxMesh" id="Mesh_chest"]
+material = SubResource("Mat_trim")
+size = Vector3(0.4, 0.28, 0.06)
+
+[sub_resource type="BoxMesh" id="Mesh_shoulder"]
+material = SubResource("Mat_trim")
+size = Vector3(0.24, 0.12, 0.3)
+
+[sub_resource type="BoxMesh" id="Mesh_arm"]
+material = SubResource("Mat_limb")
+size = Vector3(0.12, 0.5, 0.13)
+
+[sub_resource type="BoxMesh" id="Mesh_head"]
+material = SubResource("Mat_shell")
+size = Vector3(0.3, 0.28, 0.3)
+
+[sub_resource type="BoxMesh" id="Mesh_eye"]
+material = SubResource("Mat_visor")
+size = Vector3(0.07, 0.05, 0.03)
 
 [sub_resource type="SphereMesh" id="Mesh_core"]
 material = SubResource("Mat_core")
-radius = 0.18
-height = 0.36
+radius = 0.1
+height = 0.2
 radial_segments = 10
 rings = 5
 
-[sub_resource type="SphereMesh" id="Mesh_head"]
-material = SubResource("Mat_shell")
-radius = 0.24
-height = 0.48
-radial_segments = 12
-rings = 6
-
-[sub_resource type="BoxMesh" id="Mesh_eye"]
-material = SubResource("Mat_core")
-size = Vector3(0.3, 0.05, 0.02)
-
-[sub_resource type="StandardMaterial3D" id="Mat_metal"]
-albedo_color = Color(0.15, 0.15, 0.2, 1)
-metallic = 0.8
-roughness = 0.35
-
 [sub_resource type="CylinderMesh" id="Mesh_cannon"]
-material = SubResource("Mat_metal")
+material = SubResource("Mat_limb")
 top_radius = 0.09
 bottom_radius = 0.12
 height = 0.7
@@ -81,21 +112,57 @@ shape = SubResource("Shape_body")
 
 [node name="Visual" type="Node3D" parent="."]
 
-[node name="Body" type="MeshInstance3D" parent="Visual"]
-position = Vector3(0, 0.85, 0)
-mesh = SubResource("Mesh_body")
+[node name="LegL" type="MeshInstance3D" parent="Visual"]
+position = Vector3(-0.14, 0.4, 0)
+mesh = SubResource("Mesh_leg")
+
+[node name="LegR" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0.14, 0.4, 0)
+mesh = SubResource("Mesh_leg")
+
+[node name="Pelvis" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.86, 0)
+mesh = SubResource("Mesh_pelvis")
+
+[node name="Torso" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 1.2, 0)
+mesh = SubResource("Mesh_torso")
+
+[node name="ChestPlate" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 1.22, -0.2)
+cast_shadow = 0
+mesh = SubResource("Mesh_chest")
 
 [node name="Core" type="MeshInstance3D" parent="Visual"]
-position = Vector3(0, 1, -0.32)
+position = Vector3(0, 1.22, -0.24)
 cast_shadow = 0
 mesh = SubResource("Mesh_core")
 
+[node name="ShoulderL" type="MeshInstance3D" parent="Visual"]
+position = Vector3(-0.38, 1.47, 0)
+rotation = Vector3(0, 0, 0.28)
+mesh = SubResource("Mesh_shoulder")
+
+[node name="ShoulderR" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0.38, 1.47, 0)
+rotation = Vector3(0, 0, -0.28)
+mesh = SubResource("Mesh_shoulder")
+
+[node name="ArmL" type="MeshInstance3D" parent="Visual"]
+position = Vector3(-0.4, 1.12, 0)
+mesh = SubResource("Mesh_arm")
+
 [node name="Head" type="MeshInstance3D" parent="Visual"]
-position = Vector3(0, 1.6, 0)
+position = Vector3(0, 1.62, 0)
 mesh = SubResource("Mesh_head")
 
-[node name="Eye" type="MeshInstance3D" parent="Visual"]
-position = Vector3(0, 1.63, -0.23)
+[node name="EyeL" type="MeshInstance3D" parent="Visual"]
+position = Vector3(-0.07, 1.65, -0.16)
+cast_shadow = 0
+mesh = SubResource("Mesh_eye")
+
+[node name="EyeR" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0.07, 1.65, -0.16)
 cast_shadow = 0
 mesh = SubResource("Mesh_eye")
 
