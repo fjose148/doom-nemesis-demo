@@ -11,46 +11,67 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/GameOverScreen.tscn" id="9_game_over"]
 [ext_resource type="Script" path="res://scripts/vfx/FlameFlicker.gd" id="10_flame_flicker"]
 
+; ── CIELO: sol rojo infernal, horizonte en brasa, cúpula oscura ──────────────
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_industrial"]
-sky_top_color = Color(0.025, 0.02, 0.025, 1)
-sky_horizon_color = Color(0.34, 0.12, 0.05, 1)
-sky_curve = 0.12
-ground_bottom_color = Color(0.03, 0.025, 0.025, 1)
-ground_horizon_color = Color(0.34, 0.12, 0.05, 1)
-ground_curve = 0.1
-sun_angle_max = 1.0
-sun_curve = 0.05
+sky_top_color = Color(0.012, 0.008, 0.016, 1)
+sky_horizon_color = Color(0.52, 0.14, 0.04, 1)
+sky_curve = 0.08
+ground_bottom_color = Color(0.06, 0.03, 0.02, 1)
+ground_horizon_color = Color(0.44, 0.11, 0.04, 1)
+ground_curve = 0.08
+sun_angle_max = 2.8
+sun_curve = 0.04
+sun_energy = 8.0
+sun_color = Color(1.0, 0.42, 0.08, 1)
 
 [sub_resource type="Sky" id="Sky_industrial"]
 sky_material = SubResource("ProceduralSkyMaterial_industrial")
-radiance_size = 1
+radiance_size = 2
 
+; ── AMBIENTE: glow más agresivo, niebla volumétrica naranja/rojo ─────────────
 [sub_resource type="Environment" id="Environment_arena"]
-background_mode = 1
-background_color = Color(0.035, 0.025, 0.03, 1)
+background_mode = 2
 sky = SubResource("Sky_industrial")
-ambient_light_source = 2
-ambient_light_color = Color(0.27, 0.22, 0.22, 1)
-ambient_light_energy = 0.8
+ambient_light_source = 3
+ambient_light_color = Color(0.32, 0.18, 0.12, 1)
+ambient_light_energy = 1.1
+ambient_light_sky_contribution = 0.45
 reflected_light_source = 2
 tonemap_mode = 2
-tonemap_exposure = 1.05
+tonemap_exposure = 1.15
+tonemap_white = 1.4
 glow_enabled = true
-glow_intensity = 0.7
-glow_strength = 1.0
-glow_bloom = 0.05
-glow_hdr_threshold = 0.85
-glow_hdr_scale = 2.0
+glow_normalized = false
+glow_intensity = 1.1
+glow_strength = 1.3
+glow_bloom = 0.12
+glow_blend_mode = 2
+glow_hdr_threshold = 0.75
+glow_hdr_scale = 2.2
+glow_map_strength = 0.8
 fog_enabled = true
-fog_light_color = Color(0.24, 0.13, 0.09, 1)
-fog_light_energy = 0.7
-fog_sun_scatter = 0.05
-fog_density = 0.011
-fog_sky_affect = 0.25
+fog_light_color = Color(0.52, 0.18, 0.06, 1)
+fog_light_energy = 1.4
+fog_sun_scatter = 0.35
+fog_density = 0.018
+fog_height = 4.5
+fog_height_density = 0.08
+fog_aerial_perspective = 0.12
+fog_sky_affect = 0.55
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.022
+volumetric_fog_albedo = Color(0.72, 0.28, 0.1, 1)
+volumetric_fog_emission = Color(0.4, 0.08, 0.02, 1)
+volumetric_fog_emission_energy = 0.6
+volumetric_fog_anisotropy = 0.4
+volumetric_fog_length = 48.0
+volumetric_fog_detail_spread = 2.2
+volumetric_fog_gi_inject = 0.5
+volumetric_fog_temporal_reprojection_enabled = true
 adjustment_enabled = true
-adjustment_brightness = 0.97
-adjustment_contrast = 1.18
-adjustment_saturation = 0.82
+adjustment_brightness = 0.95
+adjustment_contrast = 1.22
+adjustment_saturation = 0.78
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_grime"]
 noise_type = 3
@@ -441,6 +462,196 @@ gravity = Vector3(0.12, 0.08, 0.05)
 scale_min = 0.5
 scale_max = 1.1
 color_ramp = SubResource("GradientTexture1D_ember")
+
+; ── NUEVOS SUB_RESOURCES: cielo con cúpula de humo, cenizas y sol ────────────
+
+; Ruido para columnas de humo en el cielo
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_smoke"]
+noise_type = 1
+frequency = 0.006
+fractal_octaves = 5
+fractal_gain = 0.6
+fractal_lacunarity = 2.1
+
+; Gradiente para humo: transparente abajo → negro ahumado arriba
+[sub_resource type="Gradient" id="Gradient_smoke"]
+offsets = PackedFloat32Array(0, 0.2, 0.55, 0.85, 1)
+colors = PackedColorArray(0.08, 0.04, 0.02, 0, 0.14, 0.07, 0.04, 0.55, 0.06, 0.04, 0.03, 0.75, 0.03, 0.02, 0.02, 0.5, 0.01, 0.01, 0.01, 0)
+
+; Textura de humo para partículas del cielo
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_smoke_alpha"]
+width = 128
+height = 128
+seamless = true
+in_3d_space = false
+color_ramp = SubResource("Gradient_smoke")
+noise = SubResource("FastNoiseLite_smoke")
+
+; Material billboard transparente para humo/nubes
+[sub_resource type="StandardMaterial3D" id="Mat_smoke_cloud"]
+transparency = 1
+blend_mode = 0
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.18, 0.09, 0.05, 0.85)
+albedo_texture = SubResource("NoiseTexture2D_smoke_alpha")
+billboard_mode = 2
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+; Quad grande para nube billboard
+[sub_resource type="QuadMesh" id="QuadMesh_cloud"]
+material = SubResource("Mat_smoke_cloud")
+size = Vector2(14.0, 8.0)
+
+; Partículas de ceniza alta (lluvia de ceniza desde el techo de la arena)
+[sub_resource type="Gradient" id="Gradient_ash"]
+offsets = PackedFloat32Array(0, 0.3, 0.7, 1)
+colors = PackedColorArray(0.12, 0.08, 0.06, 0, 0.2, 0.14, 0.1, 0.9, 0.18, 0.12, 0.09, 0.8, 0.08, 0.05, 0.03, 0)
+
+[sub_resource type="GradientTexture1D" id="GradTex1D_ash"]
+gradient = SubResource("Gradient_ash")
+width = 32
+
+[sub_resource type="Curve" id="Curve_ash_scale"]
+_data = [Vector2(0, 0.3), 0.0, 0.0, 0, 0, Vector2(0.4, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.1), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTex_ash_scale"]
+curve = SubResource("Curve_ash_scale")
+
+[sub_resource type="ParticleProcessMaterial" id="PPMat_ash_fall"]
+emission_shape = 3
+emission_box_extents = Vector3(24, 0.5, 24)
+direction = Vector3(0, -1, 0)
+spread = 8.0
+initial_velocity_min = 0.4
+initial_velocity_max = 1.2
+gravity = Vector3(0.08, -0.6, 0.04)
+damping_min = 0.1
+damping_max = 0.4
+scale_min = 0.5
+scale_max = 1.4
+scale_curve = SubResource("CurveTex_ash_scale")
+color_ramp = SubResource("GradTex1D_ash")
+
+[sub_resource type="QuadMesh" id="QuadMesh_ash"]
+material = SubResource("Mat_smoke_cloud")
+size = Vector2(0.18, 0.18)
+
+; Columnas de humo vertical: arranca desde el suelo y sube
+[sub_resource type="Gradient" id="Gradient_pillar_smoke"]
+offsets = PackedFloat32Array(0, 0.15, 0.6, 1)
+colors = PackedColorArray(0.6, 0.18, 0.04, 0, 0.3, 0.1, 0.04, 0.7, 0.1, 0.06, 0.04, 0.5, 0.02, 0.01, 0.01, 0)
+
+[sub_resource type="GradientTexture1D" id="GradTex1D_pillar_smoke"]
+gradient = SubResource("Gradient_pillar_smoke")
+width = 64
+use_hdr = true
+
+[sub_resource type="Curve" id="Curve_smoke_scale"]
+_data = [Vector2(0, 0.4), 0.0, 0.0, 0, 0, Vector2(0.5, 1.2), 0.0, 0.0, 0, 0, Vector2(1, 2.5), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTex_smoke_scale"]
+curve = SubResource("Curve_smoke_scale")
+
+[sub_resource type="ParticleProcessMaterial" id="PPMat_pillar_smoke"]
+emission_shape = 1
+emission_sphere_radius = 0.6
+direction = Vector3(0, 1, 0)
+spread = 14.0
+initial_velocity_min = 1.2
+initial_velocity_max = 2.8
+gravity = Vector3(0.3, 0.1, 0.1)
+damping_min = 0.05
+damping_max = 0.2
+scale_min = 1.0
+scale_max = 2.4
+scale_curve = SubResource("CurveTex_smoke_scale")
+color_ramp = SubResource("GradTex1D_pillar_smoke")
+
+[sub_resource type="QuadMesh" id="QuadMesh_smoke_puff"]
+material = SubResource("Mat_smoke_cloud")
+size = Vector2(2.2, 2.2)
+
+; Chispas eléctricas de los pilares (arco eléctrico ambiente)
+[sub_resource type="Gradient" id="Gradient_spark"]
+offsets = PackedFloat32Array(0, 0.1, 0.5, 1)
+colors = PackedColorArray(1, 0.9, 0.5, 0, 1, 0.75, 0.2, 1, 0.8, 0.3, 0.05, 0.6, 0.3, 0.1, 0.02, 0)
+
+[sub_resource type="GradientTexture1D" id="GradTex1D_spark"]
+gradient = SubResource("Gradient_spark")
+width = 32
+use_hdr = true
+
+[sub_resource type="ParticleProcessMaterial" id="PPMat_spark"]
+emission_shape = 1
+emission_sphere_radius = 0.15
+direction = Vector3(0, 1, 0)
+spread = 70.0
+initial_velocity_min = 2.5
+initial_velocity_max = 7.0
+gravity = Vector3(0, -12.0, 0)
+damping_min = 2.0
+damping_max = 5.0
+scale_min = 0.4
+scale_max = 1.0
+color_ramp = SubResource("GradTex1D_spark")
+
+[sub_resource type="StandardMaterial3D" id="Mat_spark"]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(1, 0.75, 0.2, 1)
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_spark"]
+material = SubResource("Mat_spark")
+size = Vector2(0.055, 0.055)
+
+; Material para cúpula de cielo interior (hemisferio grande con gradiente ahumado)
+[sub_resource type="StandardMaterial3D" id="Mat_sky_dome"]
+transparency = 1
+blend_mode = 0
+cull_mode = 1
+shading_mode = 0
+albedo_color = Color(0.04, 0.012, 0.008, 0.72)
+emission_enabled = true
+emission = Color(0.18, 0.06, 0.02, 1)
+emission_energy_multiplier = 0.4
+
+[sub_resource type="SphereMesh" id="Mesh_sky_dome"]
+material = SubResource("Mat_sky_dome")
+radius = 48.0
+height = 32.0
+radial_segments = 24
+rings = 10
+is_hemisphere = true
+
+; Luz de sol rojo rasante (complementa la DirectionalLight3D)
+[sub_resource type="StandardMaterial3D" id="Mat_sun_disc"]
+shading_mode = 0
+albedo_color = Color(1.0, 0.38, 0.06, 1)
+emission_enabled = true
+emission = Color(1.0, 0.38, 0.06, 1)
+emission_energy_multiplier = 12.0
+
+[sub_resource type="SphereMesh" id="Mesh_sun_disc"]
+material = SubResource("Mat_sun_disc")
+radius = 1.8
+height = 3.6
+radial_segments = 12
+rings = 6
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main_script")
@@ -964,6 +1175,122 @@ randomness = 0.6
 visibility_aabb = AABB(-26, -5, -26, 52, 14, 52)
 process_material = SubResource("ParticleProcessMaterial_air_embers")
 draw_pass_1 = SubResource("QuadMesh_ember")
+
+; ── CIELO VOLUMÉTRICO: cúpula interior, sol y columnas de humo ───────────────
+[node name="SkyVolume" type="Node3D" parent="Decor"]
+
+; Cúpula semiesférica interior que da la sensación de cielo cerrado y ahumado
+[node name="SkyDome" type="MeshInstance3D" parent="Decor/SkyVolume"]
+position = Vector3(0, -2, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_sky_dome")
+
+; Disco solar rasante — posición a 42 m de altura, desplazado al sur
+[node name="SunDisc" type="MeshInstance3D" parent="Decor/SkyVolume"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 22, -40)
+cast_shadow = 0
+mesh = SubResource("Mesh_sun_disc")
+
+; Corona del sol: luz puntual muy brillante en la posición del disco
+[node name="SunGlow" type="OmniLight3D" parent="Decor/SkyVolume"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 22, -40)
+light_color = Color(1.0, 0.45, 0.1, 1)
+light_energy = 4.5
+light_specular = 0.3
+shadow_enabled = false
+omni_range = 60.0
+omni_attenuation = 0.4
+
+; Lluvia de ceniza desde la cima de la arena (efecto techo apocalíptico)
+[node name="AshFall" type="GPUParticles3D" parent="Decor/SkyVolume"]
+position = Vector3(0, 10.5, 0)
+cast_shadow = 0
+amount = 200
+lifetime = 14.0
+preprocess = 14.0
+randomness = 0.8
+visibility_aabb = AABB(-26, -12, -26, 52, 2, 52)
+process_material = SubResource("PPMat_ash_fall")
+draw_pass_1 = SubResource("QuadMesh_ash")
+
+; Columna de humo NW
+[node name="SmokeColumnNW" type="GPUParticles3D" parent="Decor/SkyVolume"]
+position = Vector3(-20, 0.5, -20)
+cast_shadow = 0
+amount = 28
+lifetime = 7.0
+preprocess = 7.0
+randomness = 0.5
+visibility_aabb = AABB(-4, -1, -4, 8, 22, 8)
+process_material = SubResource("PPMat_pillar_smoke")
+draw_pass_1 = SubResource("QuadMesh_smoke_puff")
+
+; Columna de humo NE
+[node name="SmokeColumnNE" type="GPUParticles3D" parent="Decor/SkyVolume"]
+position = Vector3(20, 0.5, -20)
+cast_shadow = 0
+amount = 24
+lifetime = 7.5
+preprocess = 7.5
+randomness = 0.6
+visibility_aabb = AABB(-4, -1, -4, 8, 22, 8)
+process_material = SubResource("PPMat_pillar_smoke")
+draw_pass_1 = SubResource("QuadMesh_smoke_puff")
+
+; Columna de humo S (asimétrica para más variedad)
+[node name="SmokeColumnS" type="GPUParticles3D" parent="Decor/SkyVolume"]
+position = Vector3(4, 0.5, 22)
+cast_shadow = 0
+amount = 20
+lifetime = 8.0
+preprocess = 8.0
+randomness = 0.7
+visibility_aabb = AABB(-4, -1, -4, 8, 22, 8)
+process_material = SubResource("PPMat_pillar_smoke")
+draw_pass_1 = SubResource("QuadMesh_smoke_puff")
+
+; ── CHISPAS ELÉCTRICAS en los 4 pilares centrales ────────────────────────────
+[node name="SparkEffects" type="Node3D" parent="Decor"]
+
+[node name="SparkNW" type="GPUParticles3D" parent="Decor/SparkEffects"]
+position = Vector3(-7.5, 5.5, -9)
+cast_shadow = 0
+amount = 18
+lifetime = 0.6
+randomness = 0.8
+visibility_aabb = AABB(-2, -1, -2, 4, 4, 4)
+process_material = SubResource("PPMat_spark")
+draw_pass_1 = SubResource("QuadMesh_spark")
+
+[node name="SparkNE" type="GPUParticles3D" parent="Decor/SparkEffects"]
+position = Vector3(7.5, 5.5, -9)
+cast_shadow = 0
+amount = 14
+lifetime = 0.5
+randomness = 0.9
+visibility_aabb = AABB(-2, -1, -2, 4, 4, 4)
+process_material = SubResource("PPMat_spark")
+draw_pass_1 = SubResource("QuadMesh_spark")
+
+[node name="SparkSW" type="GPUParticles3D" parent="Decor/SparkEffects"]
+position = Vector3(-7.5, 5.5, 9)
+cast_shadow = 0
+amount = 12
+lifetime = 0.55
+randomness = 0.75
+visibility_aabb = AABB(-2, -1, -2, 4, 4, 4)
+process_material = SubResource("PPMat_spark")
+draw_pass_1 = SubResource("QuadMesh_spark")
+
+[node name="SparkSE" type="GPUParticles3D" parent="Decor/SparkEffects"]
+position = Vector3(7.5, 5.5, 9)
+cast_shadow = 0
+amount = 16
+lifetime = 0.65
+randomness = 0.85
+visibility_aabb = AABB(-2, -1, -2, 4, 4, 4)
+process_material = SubResource("PPMat_spark")
+draw_pass_1 = SubResource("QuadMesh_spark")
 
 [node name="SpawnPoints" type="Node3D" parent="."]
 

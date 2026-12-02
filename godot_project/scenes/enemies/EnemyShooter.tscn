@@ -2,42 +2,97 @@
 
 [ext_resource type="Script" path="res://scripts/enemies/EnemyAI.gd" id="1_enemy_ai"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/EnemyProjectile.tscn" id="2_projectile"]
+[ext_resource type="Script" path="res://scripts/vfx/EnemyGlowPulse.gd" id="3_glow_pulse"]
 
 [sub_resource type="CapsuleShape3D" id="Shape_body"]
 radius = 0.45
 height = 1.8
 
+; ── Ruido PBR ────────────────────────────────────────────────────────────────
+[sub_resource type="FastNoiseLite" id="FNL_shell"]
+noise_type = 3
+frequency = 0.06
+fractal_octaves = 3
+fractal_gain = 0.48
+
+[sub_resource type="Gradient" id="Grad_metal_rough"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.25, 0.25, 0.25, 1, 0.78, 0.78, 0.78, 1)
+
+[sub_resource type="NoiseTexture2D" id="NoiseTex_rough"]
+width = 128
+height = 128
+seamless = true
+color_ramp = SubResource("Grad_metal_rough")
+noise = SubResource("FNL_shell")
+
+[sub_resource type="FastNoiseLite" id="FNL_dents"]
+noise_type = 2
+frequency = 0.1
+fractal_type = 0
+cellular_return_type = 3
+
+[sub_resource type="NoiseTexture2D" id="NoiseTex_normal"]
+width = 128
+height = 128
+seamless = true
+as_normal_map = true
+bump_strength = 2.2
+noise = SubResource("FNL_dents")
+
+; ── Materiales ───────────────────────────────────────────────────────────────
 [sub_resource type="StandardMaterial3D" id="Mat_shell"]
-albedo_color = Color(0.22, 0.2, 0.26, 1)
-metallic = 0.85
-roughness = 0.35
+albedo_color = Color(0.2, 0.18, 0.24, 1)
+metallic = 0.88
+metallic_specular = 0.68
+roughness = 0.3
+roughness_texture = SubResource("NoiseTex_rough")
+normal_enabled = true
+normal_texture = SubResource("NoiseTex_normal")
+normal_scale = 0.5
+emission_enabled = true
+emission = Color(0.08, 0.04, 0.12, 1)
+emission_energy_multiplier = 0.3
+uv1_scale = Vector3(2, 2, 2)
 
 [sub_resource type="StandardMaterial3D" id="Mat_limb"]
-albedo_color = Color(0.09, 0.09, 0.1, 1)
-metallic = 0.9
-roughness = 0.42
+albedo_color = Color(0.07, 0.07, 0.08, 1)
+metallic = 0.92
+metallic_specular = 0.7
+roughness = 0.4
+roughness_texture = SubResource("NoiseTex_rough")
+normal_enabled = true
+normal_texture = SubResource("NoiseTex_normal")
+normal_scale = 0.4
+uv1_scale = Vector3(2, 2, 2)
 
 [sub_resource type="StandardMaterial3D" id="Mat_trim"]
-albedo_color = Color(0.42, 0.12, 0.62, 1)
-metallic = 0.5
-roughness = 0.4
+albedo_color = Color(0.44, 0.12, 0.65, 1)
+metallic = 0.55
+roughness = 0.35
+roughness_texture = SubResource("NoiseTex_rough")
+emission_enabled = true
+emission = Color(0.5, 0.1, 0.8, 1)
+emission_energy_multiplier = 1.8
+uv1_scale = Vector3(2, 2, 2)
 
 [sub_resource type="StandardMaterial3D" id="Mat_visor"]
 albedo_color = Color(1, 0.06, 0.03, 1)
 metallic = 0
-roughness = 0.3
+roughness = 0.15
 emission_enabled = true
 emission = Color(1, 0.07, 0.03, 1)
-emission_energy_multiplier = 8
+emission_energy_multiplier = 14.0
 
 [sub_resource type="StandardMaterial3D" id="Mat_core"]
 albedo_color = Color(0.75, 0.2, 1, 1)
 metallic = 0
-roughness = 0.3
+roughness = 0.2
 emission_enabled = true
 emission = Color(0.75, 0.2, 1, 1)
-emission_energy_multiplier = 5
+emission_energy_multiplier = 9.0
 
+; ── Meshes ───────────────────────────────────────────────────────────────────
 [sub_resource type="BoxMesh" id="Mesh_leg"]
 material = SubResource("Mat_limb")
 size = Vector3(0.15, 0.8, 0.17)
@@ -92,6 +147,75 @@ height = 0.16
 radial_segments = 8
 rings = 4
 
+; ── Partículas de plasma ─────────────────────────────────────────────────────
+[sub_resource type="Gradient" id="Grad_plasma"]
+offsets = PackedFloat32Array(0, 0.25, 0.65, 1)
+colors = PackedColorArray(0.9, 0.3, 1, 0, 0.75, 0.15, 1, 1, 0.4, 0.05, 0.6, 0.6, 0.1, 0.01, 0.2, 0)
+
+[sub_resource type="GradientTexture1D" id="GradTex1D_plasma"]
+gradient = SubResource("Grad_plasma")
+width = 32
+use_hdr = true
+
+[sub_resource type="ParticleProcessMaterial" id="PPMat_plasma"]
+emission_shape = 1
+emission_sphere_radius = 0.08
+direction = Vector3(0, 1, 0)
+spread = 65.0
+initial_velocity_min = 0.4
+initial_velocity_max = 1.4
+gravity = Vector3(0, 0.5, 0)
+damping_min = 0.8
+damping_max = 2.0
+scale_min = 0.5
+scale_max = 1.3
+color_ramp = SubResource("GradTex1D_plasma")
+
+[sub_resource type="StandardMaterial3D" id="Mat_plasma_particle"]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.8, 0.2, 1, 1)
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_plasma"]
+material = SubResource("Mat_plasma_particle")
+size = Vector2(0.055, 0.055)
+
+[sub_resource type="Gradient" id="Grad_cannon_spark"]
+offsets = PackedFloat32Array(0, 0.2, 0.7, 1)
+colors = PackedColorArray(0.8, 0.3, 1, 0, 0.6, 0.15, 0.9, 1, 0.3, 0.05, 0.5, 0.5, 0.1, 0.01, 0.2, 0)
+
+[sub_resource type="GradientTexture1D" id="GradTex1D_cannon_spark"]
+gradient = SubResource("Grad_cannon_spark")
+width = 32
+use_hdr = true
+
+[sub_resource type="ParticleProcessMaterial" id="PPMat_cannon_spark"]
+emission_shape = 1
+emission_sphere_radius = 0.06
+direction = Vector3(0, 0, -1)
+spread = 45.0
+initial_velocity_min = 1.5
+initial_velocity_max = 4.0
+gravity = Vector3(0, -4.0, 0)
+damping_min = 1.5
+damping_max = 4.0
+scale_min = 0.4
+scale_max = 0.9
+color_ramp = SubResource("GradTex1D_cannon_spark")
+
+[sub_resource type="QuadMesh" id="QuadMesh_cannon_spark"]
+material = SubResource("Mat_plasma_particle")
+size = Vector2(0.04, 0.04)
+
+; ── Árbol de nodos ───────────────────────────────────────────────────────────
 [node name="EnemyShooter" type="CharacterBody3D"]
 collision_layer = 4
 collision_mask = 7
@@ -175,6 +299,52 @@ mesh = SubResource("Mesh_cannon")
 position = Vector3(0.48, 1.2, -0.6)
 cast_shadow = 0
 mesh = SubResource("Mesh_tip")
+
+[node name="CoreLight" type="OmniLight3D" parent="Visual"]
+position = Vector3(0, 1.22, -0.26)
+light_color = Color(0.72, 0.18, 1, 1)
+light_energy = 2.2
+light_specular = 1.0
+shadow_enabled = false
+omni_range = 3.8
+omni_attenuation = 1.6
+script = ExtResource("3_glow_pulse")
+base_energy = 2.2
+pulse_speed = 2.4
+pulse_amount = 0.7
+
+[node name="EyeLight" type="OmniLight3D" parent="Visual"]
+position = Vector3(0, 1.65, -0.22)
+light_color = Color(1, 0.06, 0.02, 1)
+light_energy = 1.0
+light_specular = 0.8
+shadow_enabled = false
+omni_range = 2.5
+omni_attenuation = 2.2
+script = ExtResource("3_glow_pulse")
+base_energy = 1.0
+pulse_speed = 2.4
+pulse_amount = 0.4
+
+[node name="CoreParticles" type="GPUParticles3D" parent="Visual"]
+position = Vector3(0, 1.22, -0.24)
+cast_shadow = 0
+amount = 18
+lifetime = 0.9
+randomness = 0.5
+visibility_aabb = AABB(-0.4, -0.3, -0.4, 0.8, 0.8, 0.4)
+process_material = SubResource("PPMat_plasma")
+draw_pass_1 = SubResource("QuadMesh_plasma")
+
+[node name="CannonSparks" type="GPUParticles3D" parent="Visual"]
+position = Vector3(0.48, 1.2, -0.6)
+cast_shadow = 0
+amount = 10
+lifetime = 0.4
+randomness = 0.7
+visibility_aabb = AABB(-0.3, -0.3, -1.2, 0.6, 0.6, 1.2)
+process_material = SubResource("PPMat_cannon_spark")
+draw_pass_1 = SubResource("QuadMesh_cannon_spark")
 
 [node name="Muzzle" type="Marker3D" parent="."]
 position = Vector3(0.48, 1.2, -0.75)

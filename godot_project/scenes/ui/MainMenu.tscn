@@ -1,60 +1,62 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://dkaf6j2vk661p"]
 
-[ext_resource type="Script" path="res://scripts/ui/MainMenuController.gd" id="1_mainmenuctrl"]
+[ext_resource type="Script" uid="uid://dege1vposnpso" path="res://scripts/ui/MainMenuController.gd" id="1_mainmenuctrl"]
 
-[node name="MainMenu" type="CanvasLayer"]
+[node name="MainMenu" type="CanvasLayer" unique_id=1283331275]
 layer = 0
 script = ExtResource("1_mainmenuctrl")
 
-[node name="Background" type="ColorRect" parent="."]
-anchor_left = 0.0
-anchor_top = 0.0
+[node name="Background" type="ColorRect" parent="." unique_id=1416814924]
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 0.0
-offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.04, 0.0, 0.0, 1.0)
 mouse_filter = 2
+color = Color(0.04, 0, 0, 1)
 
-[node name="CenterContainer" type="CenterContainer" parent="."]
-anchor_left = 0.0
-anchor_top = 0.0
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=586295665]
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 0.0
-offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="VBoxMenu" type="VBoxContainer" parent="CenterContainer"]
+[node name="VBoxMenu" type="VBoxContainer" parent="CenterContainer" unique_id=1310783749]
 custom_minimum_size = Vector2(300, 0)
-alignment = 1
+layout_mode = 2
 theme_override_constants/separation = 24
+alignment = 1
 
-[node name="LabelTitle" type="Label" parent="CenterContainer/VBoxMenu"]
-text = "DOOM: PROTOCOLO NÉMESIS"
-modulate = Color(1.0, 0.15, 0.05, 1.0)
+[node name="LabelTitle" type="Label" parent="CenterContainer/VBoxMenu" unique_id=1888303743]
+modulate = Color(1, 0.15, 0.05, 1)
+layout_mode = 2
 theme_override_font_sizes/font_size = 32
+text = "PROTOCOL "
 horizontal_alignment = 1
 
-[node name="LabelAIStatus" type="Label" parent="CenterContainer/VBoxMenu"]
-text = "IA: OFFLINE (modo local)"
-modulate = Color(1.0, 0.65, 0.0, 1.0)
+[node name="LabelSubtitle" type="Label" parent="CenterContainer/VBoxMenu" unique_id=181497082]
+modulate = Color(0.75, 0.65, 0.55, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "C O R D I L L E R A"
+horizontal_alignment = 1
+
+[node name="LabelAIStatus" type="Label" parent="CenterContainer/VBoxMenu" unique_id=947053326]
+modulate = Color(1, 0.65, 0, 1)
+layout_mode = 2
 theme_override_font_sizes/font_size = 14
+text = "IA: OFFLINE (modo local)"
 horizontal_alignment = 1
 
-[node name="BtnPlay" type="Button" parent="CenterContainer/VBoxMenu"]
+[node name="BtnPlay" type="Button" parent="CenterContainer/VBoxMenu" unique_id=1606986948]
 custom_minimum_size = Vector2(200, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
 text = "JUGAR"
-theme_override_font_sizes/font_size = 18
 
-[node name="BtnQuit" type="Button" parent="CenterContainer/VBoxMenu"]
+[node name="BtnQuit" type="Button" parent="CenterContainer/VBoxMenu" unique_id=400269581]
 custom_minimum_size = Vector2(200, 48)
-text = "SALIR"
+layout_mode = 2
 theme_override_font_sizes/font_size = 18
+text = "SALIR"

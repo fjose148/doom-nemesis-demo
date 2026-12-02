@@ -162,6 +162,9 @@ func _on_game_started() -> void:
 		_request_in_flight = false
 	_offline_rotation_index = 0
 	_decision_timer.start(DECISION_INTERVAL)
+	# Primera decisión rápida: 2 s tras arrancar para que el Némesis hable de inmediato
+	var quick_timer: SceneTreeTimer = get_tree().create_timer(2.0)
+	quick_timer.timeout.connect(request_decision)
 
 
 func _send_request(telemetry: Dictionary) -> Error:

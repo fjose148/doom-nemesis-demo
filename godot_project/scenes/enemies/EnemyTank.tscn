@@ -1,34 +1,89 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/EnemyAI.gd" id="1_enemy_ai"]
+[ext_resource type="Script" path="res://scripts/vfx/EnemyGlowPulse.gd" id="2_glow_pulse"]
 
 [sub_resource type="CapsuleShape3D" id="Shape_body"]
 radius = 0.75
 height = 2.4
 
+; ── Ruido PBR ────────────────────────────────────────────────────────────────
+[sub_resource type="FastNoiseLite" id="FNL_tank"]
+noise_type = 3
+frequency = 0.045
+fractal_octaves = 3
+fractal_gain = 0.52
+
+[sub_resource type="Gradient" id="Grad_metal_rough"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.22, 0.22, 0.22, 1, 0.72, 0.72, 0.72, 1)
+
+[sub_resource type="NoiseTexture2D" id="NoiseTex_rough"]
+width = 128
+height = 128
+seamless = true
+color_ramp = SubResource("Grad_metal_rough")
+noise = SubResource("FNL_tank")
+
+[sub_resource type="FastNoiseLite" id="FNL_dents"]
+noise_type = 2
+frequency = 0.07
+fractal_type = 0
+cellular_return_type = 3
+
+[sub_resource type="NoiseTexture2D" id="NoiseTex_normal"]
+width = 128
+height = 128
+seamless = true
+as_normal_map = true
+bump_strength = 3.0
+noise = SubResource("FNL_dents")
+
+; ── Materiales ───────────────────────────────────────────────────────────────
 [sub_resource type="StandardMaterial3D" id="Mat_armor"]
-albedo_color = Color(0.2, 0.205, 0.22, 1)
-metallic = 0.88
-roughness = 0.38
+albedo_color = Color(0.19, 0.195, 0.21, 1)
+metallic = 0.9
+metallic_specular = 0.7
+roughness = 0.35
+roughness_texture = SubResource("NoiseTex_rough")
+normal_enabled = true
+normal_texture = SubResource("NoiseTex_normal")
+normal_scale = 0.7
+uv1_scale = Vector3(1.5, 1.5, 1.5)
 
 [sub_resource type="StandardMaterial3D" id="Mat_limb"]
-albedo_color = Color(0.09, 0.09, 0.1, 1)
-metallic = 0.9
+albedo_color = Color(0.07, 0.07, 0.08, 1)
+metallic = 0.92
+metallic_specular = 0.68
 roughness = 0.42
+roughness_texture = SubResource("NoiseTex_rough")
+normal_enabled = true
+normal_texture = SubResource("NoiseTex_normal")
+normal_scale = 0.4
+uv1_scale = Vector3(2, 2, 2)
 
 [sub_resource type="StandardMaterial3D" id="Mat_plate"]
-albedo_color = Color(0.85, 0.38, 0.05, 1)
-metallic = 0.55
-roughness = 0.45
+albedo_color = Color(0.88, 0.4, 0.05, 1)
+metallic = 0.58
+roughness = 0.42
+roughness_texture = SubResource("NoiseTex_rough")
+normal_enabled = true
+normal_texture = SubResource("NoiseTex_normal")
+normal_scale = 0.5
+emission_enabled = true
+emission = Color(0.6, 0.18, 0.02, 1)
+emission_energy_multiplier = 0.6
+uv1_scale = Vector3(2, 2, 2)
 
 [sub_resource type="StandardMaterial3D" id="Mat_visor"]
 albedo_color = Color(1, 0.06, 0.03, 1)
 metallic = 0
-roughness = 0.3
+roughness = 0.15
 emission_enabled = true
 emission = Color(1, 0.07, 0.03, 1)
-emission_energy_multiplier = 8
+emission_energy_multiplier = 14.0
 
+; ── Meshes ───────────────────────────────────────────────────────────────────
 [sub_resource type="BoxMesh" id="Mesh_leg"]
 material = SubResource("Mat_limb")
 size = Vector3(0.36, 0.82, 0.42)
@@ -73,6 +128,63 @@ height = 0.6
 radial_segments = 8
 rings = 1
 
+; ── Partículas de escape (humo de los tubos de escape del Tank) ───────────────
+[sub_resource type="Gradient" id="Grad_exhaust"]
+offsets = PackedFloat32Array(0, 0.2, 0.7, 1)
+colors = PackedColorArray(0.7, 0.3, 0.05, 0, 0.3, 0.12, 0.04, 0.8, 0.1, 0.07, 0.05, 0.5, 0.02, 0.02, 0.02, 0)
+
+[sub_resource type="GradientTexture1D" id="GradTex1D_exhaust"]
+gradient = SubResource("Grad_exhaust")
+width = 32
+use_hdr = false
+
+[sub_resource type="ParticleProcessMaterial" id="PPMat_exhaust"]
+emission_shape = 1
+emission_sphere_radius = 0.06
+direction = Vector3(0, 1, 0)
+spread = 18.0
+initial_velocity_min = 0.8
+initial_velocity_max = 2.2
+gravity = Vector3(0.1, 0.05, 0.05)
+damping_min = 0.2
+damping_max = 0.6
+scale_min = 0.4
+scale_max = 1.1
+color_ramp = SubResource("GradTex1D_exhaust")
+
+[sub_resource type="FastNoiseLite" id="FNL_exhaust_alpha"]
+noise_type = 1
+frequency = 0.012
+
+[sub_resource type="Gradient" id="Grad_exhaust_alpha"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.15, 0.08, 0.05, 0.7, 0.04, 0.03, 0.02, 0)
+
+[sub_resource type="NoiseTexture2D" id="NoiseTex_exhaust"]
+width = 64
+height = 64
+seamless = true
+color_ramp = SubResource("Grad_exhaust_alpha")
+noise = SubResource("FNL_exhaust_alpha")
+
+[sub_resource type="StandardMaterial3D" id="Mat_exhaust_particle"]
+transparency = 1
+blend_mode = 0
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("NoiseTex_exhaust")
+billboard_mode = 2
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_exhaust"]
+material = SubResource("Mat_exhaust_particle")
+size = Vector2(0.5, 0.5)
+
+; ── Árbol de nodos ───────────────────────────────────────────────────────────
 [node name="EnemyTank" type="CharacterBody3D"]
 collision_layer = 4
 collision_mask = 7
@@ -162,6 +274,41 @@ mesh = SubResource("Mesh_head")
 position = Vector3(0, 2.23, -0.31)
 cast_shadow = 0
 mesh = SubResource("Mesh_visor")
+
+[node name="VisorLight" type="OmniLight3D" parent="Visual"]
+position = Vector3(0, 2.23, -0.38)
+light_color = Color(1, 0.06, 0.02, 1)
+light_energy = 2.5
+light_specular = 0.9
+shadow_enabled = false
+omni_range = 4.5
+omni_attenuation = 1.5
+script = ExtResource("2_glow_pulse")
+base_energy = 2.5
+pulse_speed = 1.8
+pulse_amount = 0.45
+
+[node name="ExhaustSmokeL" type="GPUParticles3D" parent="Visual"]
+position = Vector3(-0.3, 2.35, 0.4)
+cast_shadow = 0
+amount = 12
+lifetime = 1.8
+preprocess = 1.8
+randomness = 0.5
+visibility_aabb = AABB(-1, -0.3, -1, 2, 4, 2)
+process_material = SubResource("PPMat_exhaust")
+draw_pass_1 = SubResource("QuadMesh_exhaust")
+
+[node name="ExhaustSmokeR" type="GPUParticles3D" parent="Visual"]
+position = Vector3(0.3, 2.35, 0.4)
+cast_shadow = 0
+amount = 10
+lifetime = 1.8
+preprocess = 1.8
+randomness = 0.6
+visibility_aabb = AABB(-1, -0.3, -1, 2, 4, 2)
+process_material = SubResource("PPMat_exhaust")
+draw_pass_1 = SubResource("QuadMesh_exhaust")
 
 [node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
 path_desired_distance = 0.8

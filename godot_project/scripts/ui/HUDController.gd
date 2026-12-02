@@ -64,6 +64,8 @@ func _ready() -> void:
 	GameManager.director_decision_received.connect(_on_director_decision)
 
 	# Señales extendidas (verificación defensiva para ejecución aislada en feat/ui-polish)
+	if GameManager.has_signal("game_started"):
+		GameManager.game_started.connect(_on_game_started)
 	if GameManager.has_signal("wave_started"):
 		GameManager.wave_started.connect(_on_wave_started)
 	if GameManager.has_signal("player_damaged"):
@@ -73,6 +75,23 @@ func _ready() -> void:
 	if GameManager.has_signal("director_status_changed"):
 		GameManager.director_status_changed.connect(_on_director_status)
 
+	# Si el juego ya arrancó antes de que el HUD se instanciara, capturar el mouse ahora
+	if GameManager.current_state == GameManager.GameState.PLAYING:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+	# Sincronizar estado del Director al arrancar el HUD:
+	# si el AIDirector ya tiene un estado conocido lo mostramos sin esperar la señal
+	var director: Node = get_node_or_null("/root/AIDirector")
+	if director != null:
+		var provider: String = ""
+		if director.has_method("get_provider"):
+			provider = str(director.call("get_provider"))
+		var is_online: bool = provider != "" and provider != "OFFLINE"
+		_on_director_status(is_online, provider if provider != "" else "OFFLINE")
+		# Forzar una decisión inmediata para que el Némesis hable desde el primer momento
+		if is_online and director.has_method("request_decision"):
+			director.call_deferred("request_decision")
+
 	# Valores iniciales
 	_on_health_changed(GameManager.player_hp, GameManager.max_hp)
 	_label_oleada.text = "OLEADA: %d" % GameManager.current_wave
@@ -80,6 +99,17 @@ func _ready() -> void:
 	_label_accuracy.text = "PRECISIÓN: 0%"
 	if GameManager.get("is_director_online") == true:
 		_on_director_status(true, str(GameManager.get("director_provider")))
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	# Permite recapturar el mouse haciendo clic izquierdo cuando el juego está activo
+	# y el cursor quedó visible (p.ej. después de perder el foco o de un alt-tab).
+	if event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			if GameManager.current_state == GameManager.GameState.PLAYING \
+					and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _process(delta: float) -> void:
@@ -95,6 +125,13 @@ func _process(delta: float) -> void:
 
 
 # --- Handlers de señales ---
+
+func _on_game_started() -> void:
+	# Capturar el mouse en cuanto el GameManager confirma que el juego inició.
+	# Esto resuelve la carrera entre Main.gd._ready() (que llama start_new_run)
+	# y PlayerController._ready() (que chequea el estado del GameManager).
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
 
 func _on_health_changed(current_hp: int, max_hp: int) -> void:
 	_hp_bar.max_value = float(max_hp)
